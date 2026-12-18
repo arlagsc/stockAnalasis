@@ -28,6 +28,8 @@ from app.services.trading_service import trading_service
 from app.services.recommend_service import recommend_service
 from app.services.auto_trader import auto_trader
 from app.services.scheduler_service import scheduler_service
+from app.services.macro_intel_service import macro_intel_service
+from app.services.sector_research_service import sector_research_service
 from app.ai.skill_engine import skill_engine
 from app.data.fetcher import data_fetcher
 
@@ -153,10 +155,23 @@ class SellOrderRequest(BaseModel):
 
 class AutoSellRequest(BaseModel):
     account_type: str = Field(default="AI", description="巡检账户类型 MANUAL 或 AI")
-    stop_loss_pct: float = Field(default=-5.0, description="硬止损比例阈值")
-    take_profit_pct: float = Field(default=10.0, description="目标止盈比例阈值")
-    enable_tech_breakdown: bool = Field(default=True, description="是否开启技术均线破位避险")
-    enable_llm_eval: bool = Field(default=True, description="是否启用大模型操盘军规形态裁决")
+    stop_loss_pct: Optional[float] = Field(default=-15.0, description="宽幅硬止损比例阈值")
+    take_profit_pct: Optional[float] = Field(default=None, description="可选显式止盈阈值（默认关闭固定止盈，采用移动保护）")
+    enable_tech_breakdown: bool = Field(default=True, description="是否开启长周期均线破位避险")
+    enable_llm_eval: bool = Field(default=True, description="是否启用大模型逻辑卡审计")
+
+class MacroRefreshRequest(BaseModel):
+    run_intel: bool = Field(default=True, description="是否采集全球快讯")
+    include_web_search: bool = Field(default=False, description="是否附带联网搜索补充")
+    run_macro_report: bool = Field(default=True, description="是否合成宏观大趋势研报")
+    run_sector_eval: bool = Field(default=True, description="是否更新看多/规避板块主线")
+
+class ManualMacroEventRequest(BaseModel):
+    title: str = Field(description="重大世界局势事件标题")
+    summary: str = Field(default="", description="事件详细背景或研判摘要")
+    category: str = Field(default="地缘政治", description="五维分类")
+    importance: int = Field(default=5, description="重要度 1~5")
+    trigger_review: bool = Field(default=True, description="是否立即触发宏观板块与持仓逻辑复核")
 
 class AddWatchlistRequest(BaseModel):
     symbol: str = Field(description="6 位股票代码")
@@ -543,11 +558,11 @@ async def execute_auto_trade(max_buy_count: int = 2) -> Dict[str, Any]:
 
 @app.post("/api/trading/auto-sell")
 async def execute_auto_sell(req: Optional[AutoSellRequest] = None) -> Dict[str, Any]:
-    """触发 AI 持仓智能巡检与自动平仓决策管线"""
+    """触发 AI 长线持仓逻辑巡检与自动退出裁决管线"""
     try:
         acc_type = (req.account_type if req and req.account_type else "AI").upper()
-        stop_loss = req.stop_loss_pct if req else -5.0
-        take_profit = req.take_profit_pct if req else 10.0
+        stop_loss = req.stop_loss_pct if req else -15.0
+        take_profit = req.take_profit_pct if req else None
         enable_tech = req.enable_tech_breakdown if req else True
         enable_llm = req.enable_llm_eval if req else True
 
@@ -569,6 +584,101 @@ async def execute_auto_sell(req: Optional[AutoSellRequest] = None) -> Dict[str, 
             "locked_items": [],
             "sold_count": 0
         }
+
+@app.get("/api/macro/overview")
+async def get_macro_overview() -> Dict[str, Any]:
+    """获取世界局势大趋势简报、近期重大事件与看多/规避板块主线"""
+    try:
+        report = macro_intel_service.get_latest_report()
+        events = macro_intel_service.get_recent_events(days=14, min_importance=2, limit=40)
+        bullish = sector_research_service.get_active_sectors("BULLISH")
+        avoid = sector_research_service.get_active_sectors("AVOID")
+        return {
+            "success": True,
+            "report": report,
+            "events": events,
+            "bullish_sectors": bullish,
+            "avoid_sectors": avoid,
+            "standard_sector_count": len(sector_research_service.get_standard_sector_names()),
+        }
+    except Exception as e:
+        logger.error("获取宏观主线全景异常: %s", e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/macro/refresh")
+async def refresh_macro_and_sectors(req: Optional[MacroRefreshRequest] = None) -> Dict[str, Any]:
+    """手动触发全球局势采集、宏观研报合成与板块主线推演"""
+    import time as _time
+    t0 = _time.time()
+    try:
+        run_intel = req.run_intel if req else True
+        inc_search = req.include_web_search if req else False
+        run_report = req.run_macro_report if req else True
+        run_sector = req.run_sector_eval if req else True
+
+        intel_res = {"added_count": 0}
+        if run_intel:
+            intel_res = macro_intel_service.collect_global_news(include_web_search=inc_search)
+
+        report = macro_intel_service.get_latest_report()
+        if run_report:
+            report = macro_intel_service.generate_macro_report()
+
+        sector_research_service.sync_industry_mapping()
+        sector_res = {"success": True, "msg": "未重算板块"}
+        if run_sector:
+            sector_res = sector_research_service.evaluate_sectors(report=report)
+
+        return {
+            "success": True,
+            "elapsed_seconds": round(_time.time() - t0, 2),
+            "added_events": intel_res.get("added_count", 0),
+            "report": report,
+            "bullish_sectors": sector_research_service.get_active_sectors("BULLISH"),
+            "avoid_sectors": sector_research_service.get_active_sectors("AVOID"),
+            "sector_msg": sector_res.get("msg", ""),
+        }
+    except Exception as e:
+        logger.error("手动刷新世界局势与板块异常: %s", e)
+        return {"success": False, "msg": f"刷新异常: {str(e)}"}
+
+@app.post("/api/macro/events/manual")
+async def add_manual_macro_event(req: ManualMacroEventRequest) -> Dict[str, Any]:
+    """人工录入重大世界局势事件并可选触发紧急逻辑复核"""
+    try:
+        ev = macro_intel_service.add_manual_event(
+            title=req.title,
+            summary=req.summary or req.title,
+            category=req.category,
+            importance=req.importance,
+        )
+        review_triggered = False
+        if req.trigger_review:
+            import threading
+            threading.Thread(
+                target=scheduler_service.trigger_major_event_review,
+                kwargs={"event_title": req.title},
+                daemon=True,
+            ).start()
+            review_triggered = True
+        return {
+            "success": True,
+            "event": ev,
+            "review_triggered": review_triggered,
+            "msg": "重大局势事件已录入" + ("，后台已启动板块与持仓逻辑复核" if review_triggered else ""),
+        }
+    except Exception as e:
+        logger.error("人工录入局势事件异常: %s", e)
+        return {"success": False, "msg": str(e)}
+
+@app.get("/api/trading/theses")
+async def get_trading_theses(account_type: str = "AI", status: str = "OPEN") -> List[Dict[str, Any]]:
+    """获取长线持仓投资逻辑卡列表"""
+    try:
+        return auto_trader.list_position_theses(account_type=account_type.upper(), status=status.upper())
+    except Exception as e:
+        logger.error("获取持仓逻辑卡列表异常: %s", e)
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/trading/scheduler/status")
 async def get_scheduler_status() -> Dict[str, Any]:

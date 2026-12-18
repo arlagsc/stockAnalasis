@@ -36,11 +36,13 @@ class IndicatorEngine:
             if col in df.columns:
                 df[col] = pd.to_numeric(df[col], errors="coerce").ffill()
 
-        # 1. 均线系统 (Moving Averages)
+        # 1. 均线系统 (Moving Averages: 含长周期 MA60 / MA120 / MA250)
         df["ma5"] = df["close"].rolling(window=5, min_periods=1).mean()
         df["ma10"] = df["close"].rolling(window=10, min_periods=1).mean()
         df["ma20"] = df["close"].rolling(window=20, min_periods=1).mean()
         df["ma60"] = df["close"].rolling(window=60, min_periods=1).mean()
+        df["ma120"] = df["close"].rolling(window=120, min_periods=1).mean()
+        df["ma250"] = df["close"].rolling(window=250, min_periods=1).mean()
 
         # 2. 指数平滑异同移动平均线 (MACD)
         # 短期 12，长期 26，信号线 9
@@ -84,19 +86,45 @@ class IndicatorEngine:
 
     @staticmethod
     def extract_latest_snapshot(df: pd.DataFrame) -> Dict[str, float]:
-        """提取最新一根 K 线的各技术指标快照"""
+        """提取最新一根 K 线的各技术指标快照（含长周期涨幅与年高回撤）"""
         if df.empty:
             return {}
         last_row = df.iloc[-1]
         keys = [
             "close", "open", "high", "low", "volume",
-            "ma5", "ma10", "ma20", "ma60",
+            "ma5", "ma10", "ma20", "ma60", "ma120", "ma250",
             "dif", "dea", "macd",
             "rsi6", "rsi12", "rsi24",
             "boll_mid", "boll_up", "boll_low",
             "kdj_k", "kdj_d", "kdj_j"
         ]
-        return {k: float(last_row.get(k, 0.0)) for k in keys if k in last_row}
+        snap: Dict[str, float] = {k: float(last_row.get(k, 0.0)) for k in keys if k in last_row}
+
+        # 补充长周期区间涨跌幅与距 1 年高点回撤幅度
+        close_col = "close" if "close" in df.columns else ("CLOSE" if "CLOSE" in df.columns else None)
+        if close_col:
+            closes = pd.to_numeric(df[close_col], errors="coerce").dropna().tolist()
+            n = len(closes)
+            snap["kline_count"] = float(n)
+            if n > 0 and closes[-1] > 0:
+                curr_c = closes[-1]
+                for period_days, key_name in [(20, "pct_20d"), (60, "pct_60d"), (120, "pct_120d")]:
+                    if n > period_days and closes[-1 - period_days] > 0:
+                        base_c = closes[-1 - period_days]
+                        snap[key_name] = round((curr_c - base_c) / base_c * 100.0, 2)
+                    elif n >= 2 and closes[0] > 0:
+                        base_c = closes[0]
+                        snap[key_name] = round((curr_c - base_c) / base_c * 100.0, 2)
+                    else:
+                        snap[key_name] = 0.0
+
+                high_window = closes[-250:] if n >= 250 else closes
+                max_1y = max(high_window)
+                if max_1y > 0:
+                    snap["drawdown_from_1y_high"] = round((curr_c - max_1y) / max_1y * 100.0, 2)
+                else:
+                    snap["drawdown_from_1y_high"] = 0.0
+        return snap
 
 # 导出单例引擎
 indicator_engine = IndicatorEngine()

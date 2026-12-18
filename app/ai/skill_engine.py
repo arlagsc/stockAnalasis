@@ -29,32 +29,40 @@ class SkillEngine:
         self._ensure_seed_skills()
 
     def _ensure_seed_skills(self):
-        """若经验库为空，初始化注入高确定性实战交易经典军规"""
+        """若经验库为空，初始化注入长线宏观驱动实战经典军规"""
         session = db_manager.get_session()
         try:
             count = session.query(TraderSkill).count()
             if count == 0:
                 seeds = [
                     TraderSkill(
-                        category="趋势突破",
-                        rule_title="放量突破颈线且回踩企稳战法",
-                        rule_markdown="当标的股价放量突破前期平台颈线高点后，若缩量回踩20日生命线获得明显长下影线支撑，MACD维持红柱动能，属于高盈亏比加仓点，胜率较高。",
-                        win_rate_score=82.5,
+                        category="宏观主线",
+                        rule_title="无世界局势与板块主线支撑严禁重仓建仓",
+                        rule_markdown="任何买入决策必须先经过全球宏观局势与行业板块景气度推演。仅在确认长期看多主线后，从对应行业龙头中择优配置，杜绝追逐与大趋势无关的短线情绪题材。",
+                        win_rate_score=88.0,
                         from_symbol="系统预置",
                         is_active=True,
                     ),
                     TraderSkill(
-                        category="破位止损",
-                        rule_title="跌破20日均线放量中阴次日早盘坚决止损",
-                        rule_markdown="若持仓个股收盘有效跌破20日均线且成交量放大，说明短期多头防线瓦解。严禁幻想死扛，次日早盘冲高或平开时必须无条件执行纪律平仓，严格防范阴跌深套风险。",
-                        win_rate_score=88.0,
+                        category="长线持有定力",
+                        rule_title="逻辑完好时不因常规洗盘与小幅盈利过早离场",
+                        rule_markdown="只要建仓时的世界局势逻辑与板块主线未被证伪，且股价未跌破 MA60 与 MA120 长周期共振支撑或 -15% 极端止损线，绝不因 5%-10% 的常规震荡或短线浮盈提前卖飞主升浪。",
+                        win_rate_score=90.0,
                         from_symbol="系统预置",
                         is_active=True,
-                    )
+                    ),
+                    TraderSkill(
+                        category="逻辑证伪止损",
+                        rule_title="宏观与产业核心逻辑证伪时无条件坚决离场",
+                        rule_markdown="当全球地缘、货币政策或产业格局出现逆转，导致持仓所属板块转入规避清单或触发预设证伪条件时，无论当前账户盈亏，应在最近交易窗口坚决平仓换仓，严禁幻想死扛。",
+                        win_rate_score=89.0,
+                        from_symbol="系统预置",
+                        is_active=True,
+                    ),
                 ]
                 session.add_all(seeds)
                 session.commit()
-                logger.info("已成功初始化系统预置操盘技能军规库。")
+                logger.info("已成功初始化系统预置长线操盘技能军规库。")
         except Exception as e:
             session.rollback()
             logger.error("初始化种子操盘技能异常: %s", str(e))
@@ -120,18 +128,38 @@ class SkillEngine:
             else:
                 # 本地规则智能归纳兜底（未配置 API Key 或模型回复非 JSON 格式）
                 if realized_pnl >= 0:
-                    category = "止盈战法"
-                    title = f"波段达标分批止盈纪律 ({name})"
-                    content = f"标的【{name} ({symbol})】在达成目标位时果断减仓获利，实现盈利 {realized_pct:+.2f}%。战法核心：守住胜利果实，分批锁定波段利润，不贪婪盲目格局。"
-                    score = 85.0
+                    category = "长线持有定力"
+                    title = f"顺应板块主线持有锁定长波段收益 ({name})"
+                    content = f"标的【{name} ({symbol})】沿宏观主线持仓并依据长线纪律兑现收益 {realized_pct:+.2f}%。复盘要点：耐心持有行业龙头至趋势或逻辑兑现，不被短期洗盘干扰。"
+                    score = 86.0
                 else:
-                    category = "止损风控"
-                    title = f"破位果断截断亏损纪律 ({name})"
-                    content = f"标的【{name} ({symbol})】在走势不及预期时及时平仓止损，控制亏损在 {realized_pct:+.2f}%。战法核心：纪律第一，绝不在下行趋势中补仓摊平成本，杜绝深套。"
-                    score = 80.0
+                    category = "逻辑证伪止损"
+                    title = f"逻辑失效或触及风控底线果断换仓 ({name})"
+                    content = f"标的【{name} ({symbol})】在核心逻辑走弱或触及风控红线时及时离场，实现损益 {realized_pct:+.2f}%。复盘要点：拒绝在板块失宠或基本面走坏后逆势补仓。"
+                    score = 82.0
 
             session = db_manager.get_session()
             try:
+                # 避免同标的同标题重复写入冗余军规
+                existed = (
+                    session.query(TraderSkill)
+                    .filter_by(rule_title=title, from_symbol=symbol)
+                    .first()
+                )
+                if existed:
+                    existed.rule_markdown = content
+                    existed.win_rate_score = score
+                    session.commit()
+                    logger.info("已更新既有复盘军规: 【%s】来自标的: %s", title, symbol)
+                    return {
+                        "id": existed.id,
+                        "category": existed.category,
+                        "rule_title": existed.rule_title,
+                        "rule_markdown": existed.rule_markdown,
+                        "win_rate_score": existed.win_rate_score,
+                        "from_symbol": existed.from_symbol,
+                    }
+
                 new_skill = TraderSkill(
                     category=category,
                     rule_title=title,

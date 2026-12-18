@@ -6,10 +6,11 @@
 内置离线防护与 Mock 机制，保障在网络抖动或接口不可用时系统的健壮性。
 """
 
+import re
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 import pandas as pd
 import numpy as np
 
@@ -20,6 +21,7 @@ class DataFetcher:
 
     def __init__(self):
         self._ak_available = False
+        self._financial_cache: Dict[str, Tuple[str, Dict[str, Any]]] = {}
         try:
             import akshare as ak
             self._ak = ak
@@ -451,28 +453,253 @@ class DataFetcher:
         return self._generate_fallback_kline(symbol, count)
 
     def fetch_financial_summary(self, symbol: str) -> Dict[str, Any]:
-        """获取个股近期财务指标摘要（ROE、营业收入增速、净利润增速、资产负债率等）"""
+        """获取个股真实财务指标摘要（ROE、营收增速、净利润增速、资产负债率）
+
+        严格拒绝编造假数据：若在线抓取失败，显式返回 data_available=False。
+        """
         symbol = str(symbol).zfill(6)
-        # 基础默认指标结构
-        summary = {
+        today_key = datetime.now().strftime("%Y-%m-%d")
+        cached = self._financial_cache.get(symbol)
+        if cached and cached[0] == today_key:
+            return dict(cached[1])
+
+        summary: Dict[str, Any] = {
             "symbol": symbol,
-            "roe": 14.8,
-            "revenue_growth": 12.5,
-            "profit_growth": 15.2,
-            "debt_ratio": 42.0,
-            "gross_margin": 38.5,
-            "report_period": "2024 三季报",
+            "data_available": False,
+            "roe": None,
+            "revenue_growth": None,
+            "profit_growth": None,
+            "debt_ratio": None,
+            "report_period": "",
         }
+
+        def parse_num(val: Any) -> Optional[float]:
+            if val is None:
+                return None
+            s = str(val).strip().replace("%", "").replace(",", "")
+            if not s or s in ("--", "None", "nan", "NaN", "False"):
+                return None
+            try:
+                return round(float(s), 2)
+            except Exception:
+                return None
+
+        # 1. 优先尝试新浪财经主要财务指标页面解析
+        try:
+            import urllib.request
+            url = f"https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/{symbol}.phtml"
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                html = resp.read().decode("gb2312", errors="ignore")
+            # 提取最近一期报告期与主要指标
+            period_m = re.search(r"截止日期.*?<td[^>]*>([\d-]+)</td>", html, re.S)
+            roe_m = re.search(r"净资产收益率.*?<td[^>]*>([^<]+)</td>", html, re.S)
+            rev_m = re.search(r"主营业务收入增长率.*?<td[^>]*>([^<]+)</td>", html, re.S)
+            prof_m = re.search(r"净利润增长率.*?<td[^>]*>([^<]+)</td>", html, re.S)
+            debt_m = re.search(r"资产负债率.*?<td[^>]*>([^<]+)</td>", html, re.S)
+
+            roe_val = parse_num(roe_m.group(1)) if roe_m else None
+            rev_val = parse_num(rev_m.group(1)) if rev_m else None
+            prof_val = parse_num(prof_m.group(1)) if prof_m else None
+            debt_val = parse_num(debt_m.group(1)) if debt_m else None
+
+            if any(v is not None for v in (roe_val, rev_val, prof_val, debt_val)):
+                summary.update({
+                    "data_available": True,
+                    "roe": roe_val,
+                    "revenue_growth": rev_val,
+                    "profit_growth": prof_val,
+                    "debt_ratio": debt_val,
+                    "report_period": period_m.group(1).strip() if period_m else "",
+                })
+                self._financial_cache[symbol] = (today_key, dict(summary))
+                return summary
+        except Exception as e:
+            logger.debug("新浪财务摘要抓取未命中 [%s]: %s", symbol, str(e))
+
+        # 2. 备选尝试 AkShare 同花顺财务摘要接口
         if self._ak_available:
             try:
-                # 尝试抓取主要财务指标
                 fin_df = self._ak.stock_financial_abstract_ths(symbol=symbol, indicator="按报告期")
                 if fin_df is not None and not fin_df.empty:
-                    # 抓取成功则填充
-                    pass
+                    latest = fin_df.iloc[0]
+                    roe_val = parse_num(latest.get("净资产收益率"))
+                    rev_val = parse_num(latest.get("营业总收入同比增长率"))
+                    prof_val = parse_num(latest.get("净利润同比增长率"))
+                    debt_val = parse_num(latest.get("资产负债率"))
+                    period_str = str(latest.get("报告期", "")).strip()
+
+                    if any(v is not None for v in (roe_val, rev_val, prof_val, debt_val)):
+                        summary.update({
+                            "data_available": True,
+                            "roe": roe_val,
+                            "revenue_growth": rev_val,
+                            "profit_growth": prof_val,
+                            "debt_ratio": debt_val,
+                            "report_period": period_str,
+                        })
+                        self._financial_cache[symbol] = (today_key, dict(summary))
+                        return summary
             except Exception as e:
-                logger.debug("抓取财务指标摘要未命中或异常，使用默认财务摘要: %s", str(e))
+                logger.debug("AkShare 财务指标摘要抓取异常 [%s]: %s", symbol, str(e))
+
+        self._financial_cache[symbol] = (today_key, dict(summary))
         return summary
+
+    def fetch_cls_global_news(self, limit: int = 40) -> List[Dict[str, Any]]:
+        """采集财联社全球财经电报快讯 (独立超时隔离)"""
+        import urllib.request
+        import json
+
+        items: List[Dict[str, Any]] = []
+        try:
+            url = f"https://www.cls.cn/nodeapi/telegraphList?app=CailianpressWeb&os=web&rn={limit}&sv=7.7.5"
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Referer": "https://www.cls.cn/telegraph",
+                }
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            roll_data = data.get("data", {}).get("roll_data", [])
+            for r in roll_data[:limit]:
+                title = str(r.get("title") or "").strip()
+                content = str(r.get("content") or r.get("brief") or "").strip()
+                if not title and content:
+                    title = content[:60]
+                if not title:
+                    continue
+                ctime = r.get("ctime")
+                pub_dt = datetime.fromtimestamp(int(ctime)) if ctime else datetime.now()
+                items.append({
+                    "title": title,
+                    "summary": content[:480],
+                    "published_at": pub_dt,
+                    "source": "cls",
+                })
+            if items:
+                logger.info("财联社电报采集成功: %d 条", len(items))
+                return items
+        except Exception as e:
+            logger.warning("财联社直连采集失败，尝试 AkShare 备选通道: %s", str(e))
+
+        if self._ak_available:
+            try:
+                df = self._ak.stock_info_global_cls(symbol="全部")
+                if df is not None and not df.empty:
+                    for _, row in df.head(limit).iterrows():
+                        title = str(row.get("标题", "") or "").strip()
+                        content = str(row.get("内容", "") or "").strip()
+                        if not title and content:
+                            title = content[:60]
+                        if not title:
+                            continue
+                        pub_str = f"{row.get('发布日期', '')} {row.get('发布时间', '')}".strip()
+                        try:
+                            pub_dt = datetime.strptime(pub_str, "%Y-%m-%d %H:%M:%S")
+                        except Exception:
+                            pub_dt = datetime.now()
+                        items.append({
+                            "title": title,
+                            "summary": content[:480],
+                            "published_at": pub_dt,
+                            "source": "cls",
+                        })
+            except Exception as e:
+                logger.warning("AkShare 财联社电报采集异常: %s", str(e))
+        return items
+
+    def fetch_sina_global_news(self, limit: int = 40) -> List[Dict[str, Any]]:
+        """采集新浪 7x24 全球财经滚动快讯 (独立超时隔离)"""
+        import urllib.request
+        import json
+
+        items: List[Dict[str, Any]] = []
+        try:
+            url = f"https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size={limit}&zhibo_id=152&tag_id=0&dire=f&dpc=1"
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            feed_list = data.get("result", {}).get("data", {}).get("feed", {}).get("list", [])
+            for r in feed_list[:limit]:
+                rich_text = re.sub(r"<[^>]+>", "", str(r.get("rich_text") or "")).strip()
+                if not rich_text:
+                    continue
+                m = re.match(r"^【([^】]+)】(.*)$", rich_text)
+                if m:
+                    title = m.group(1).strip()
+                    summary = m.group(2).strip() or title
+                else:
+                    title = rich_text[:60]
+                    summary = rich_text
+                ctime_str = str(r.get("create_time") or "").strip()
+                try:
+                    pub_dt = datetime.strptime(ctime_str, "%Y-%m-%d %H:%M:%S")
+                except Exception:
+                    pub_dt = datetime.now()
+                items.append({
+                    "title": title[:240],
+                    "summary": summary[:480],
+                    "published_at": pub_dt,
+                    "source": "sina",
+                })
+            if items:
+                logger.info("新浪全球财经快讯采集成功: %d 条", len(items))
+                return items
+        except Exception as e:
+            logger.warning("新浪全球快讯直连采集失败，尝试 AkShare 备选通道: %s", str(e))
+
+        if self._ak_available:
+            try:
+                df = self._ak.stock_info_global_sina()
+                if df is not None and not df.empty:
+                    for _, row in df.head(limit).iterrows():
+                        content = str(row.get("内容", "") or "").strip()
+                        if not content:
+                            continue
+                        items.append({
+                            "title": content[:60],
+                            "summary": content[:480],
+                            "published_at": datetime.now(),
+                            "source": "sina",
+                        })
+            except Exception as e:
+                logger.warning("AkShare 新浪全球快讯采集异常: %s", str(e))
+        return items
+
+    def fetch_akshare_macro_news(self, limit: int = 30) -> List[Dict[str, Any]]:
+        """采集 AkShare 国际/宏观财经快讯 (备选通道)"""
+        items: List[Dict[str, Any]] = []
+        if not self._ak_available:
+            return items
+        try:
+            df = self._ak.stock_info_global_futu()
+            if df is not None and not df.empty:
+                for _, row in df.head(limit).iterrows():
+                    title = str(row.get("标题", "") or "").strip()
+                    content = str(row.get("内容", "") or "").strip()
+                    if not title and content:
+                        title = content[:60]
+                    if not title:
+                        continue
+                    items.append({
+                        "title": title[:240],
+                        "summary": content[:480],
+                        "published_at": datetime.now(),
+                        "source": "akshare",
+                    })
+                logger.info("AkShare 宏观快讯通道采集成功: %d 条", len(items))
+        except Exception as e:
+            logger.debug("AkShare 宏观快讯备选通道跳过: %s", str(e))
+        return items
 
     def fetch_stock_news(self, symbol: str, limit: int = 5) -> List[Dict[str, str]]:
         """获取个股关联最新要闻与研报资讯"""

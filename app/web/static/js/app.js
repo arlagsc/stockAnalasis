@@ -709,16 +709,28 @@ async function loadTradingData() {
     // 3. 定向高速刷新价格
     fetch(`/api/trading/refresh-quotes?account_type=${currentAcc}`, { method: 'POST' });
 
-    // 4. 读取当前账户持仓明细
-    const posRes = await fetch(`/api/trading/positions?account_type=${currentAcc}`);
+    // 4. 读取当前账户持仓明细（AI 模式同步关联长线投资逻辑卡）
+    const [posRes, thesesRes] = await Promise.all([
+      fetch(`/api/trading/positions?account_type=${currentAcc}`),
+      currentAcc === 'AI' ? fetch('/api/trading/theses?account_type=AI&status=OPEN') : Promise.resolve(null),
+    ]);
+
+    const thesisMap = {};
+    if (thesesRes && thesesRes.ok) {
+      const thesesList = await thesesRes.json();
+      (thesesList || []).forEach(th => {
+        if (th && th.symbol) thesisMap[th.symbol] = th;
+      });
+    }
+
     if (posRes.ok) {
       const positions = await posRes.json();
       const container = document.getElementById('positions-container');
       if (!container) return;
 
       if (!positions || positions.length === 0) {
-        const emptyTip = currentAcc === 'AI' 
-          ? 'AI 账户当前空仓，可点击上方「AI 一键全自动计算建仓」'
+        const emptyTip = currentAcc === 'AI'
+          ? 'AI 账户当前空仓，可先在「🌍 宏观主线」刷新世界局势与板块后点击「🤖 长线龙头建仓」'
           : '当前无任何持仓标的，点击右下角「+ 模拟买入」建仓';
         container.innerHTML = `<div class="empty-state">${emptyTip}</div>`;
       } else {
@@ -728,6 +740,35 @@ async function loadTradingData() {
           const colorCls = getChangeClass(pnl);
           const totalShares = pos.total_amount != null ? pos.total_amount : (pos.amount || 0);
           const name = pos.name || pos.symbol;
+          const th = thesisMap[pos.symbol] || null;
+
+          let thesisHeaderHtml = '';
+          let thesisDetailHtml = '';
+          if (currentAcc === 'AI' && th) {
+            const st = String(th.last_review_status || 'VALID').toUpperCase();
+            const stMap = {
+              VALID: { text: '逻辑完好', cls: 'thesis-badge-valid' },
+              WEAKENING: { text: '逻辑转弱', cls: 'thesis-badge-weak' },
+              INVALIDATED: { text: '逻辑证伪', cls: 'thesis-badge-invalid' },
+              LEGACY: { text: '遗留旧仓', cls: 'thesis-badge-legacy' },
+            };
+            const stInfo = stMap[st] || stMap.VALID;
+            const secLabel = th.sector_name ? `<span class="thesis-sector-tag">${th.sector_name}</span>` : '';
+            thesisHeaderHtml = `
+              <div class="thesis-tags-row">
+                ${secLabel}
+                <span class="thesis-status-badge ${stInfo.cls}">${stInfo.text}</span>
+                ${th.peak_price ? `<span class="thesis-peak-tag">峰值: ${formatPrice(th.peak_price)}</span>` : ''}
+              </div>
+            `;
+            thesisDetailHtml = `
+              <div id="thesis-detail-${pos.symbol}" class="thesis-detail-box" style="display: none;">
+                <div><b>建仓逻辑：</b>${th.buy_logic || '--'}</div>
+                <div style="margin-top:4px;"><b>证伪条件：</b>${th.invalidation_conditions || '--'}</div>
+                ${th.last_review_note ? `<div style="margin-top:4px; color: var(--accent-cyan);"><b>最新审计：</b>${th.last_review_note}</div>` : ''}
+              </div>
+            `;
+          }
 
           return `
             <div class="position-card">
@@ -735,12 +776,15 @@ async function loadTradingData() {
                 <span class="position-name">${name} (${pos.symbol})</span>
                 <span class="position-pnl ${colorCls}">${pnl > 0 ? '+' : ''}${formatPrice(pnl)} (${formatChange(pnlPct)})</span>
               </div>
+              ${thesisHeaderHtml}
               <div class="position-detail">
                 <span>持仓: ${totalShares} 股</span>
                 <span>成本: ${formatPrice(pos.cost_price)}</span>
                 <span>现价: ${formatPrice(pos.current_price)}</span>
               </div>
+              ${thesisDetailHtml}
               <div class="position-actions">
+                ${(currentAcc === 'AI' && th) ? `<button class="btn-icon" onclick="toggleThesisDetail('${pos.symbol}')">逻辑详情</button>` : ''}
                 <button class="btn-cyan-sm" onclick="openStockDetail('${pos.symbol}', '${name}')">研判</button>
                 <button class="btn-danger-sm" onclick="closePosition('${pos.symbol}', ${totalShares})">一键平仓</button>
               </div>
@@ -751,7 +795,9 @@ async function loadTradingData() {
     }
 
     // 5. 联动刷新当前激活的二级选项卡
-    if (currentTradeSubTab === 'trades') {
+    if (currentTradeSubTab === 'macro') {
+      loadMacroOverview();
+    } else if (currentTradeSubTab === 'trades') {
       loadTradingTrades();
     } else if (currentTradeSubTab === 'pk') {
       loadPkCurveData();
@@ -764,12 +810,18 @@ async function loadTradingData() {
   }
 }
 
-// 操盘工作台 4 大核心二级选项卡切换
+// 操盘工作台 5 大核心二级选项卡切换
 let currentTradeSubTab = 'positions';
+
+function toggleThesisDetail(symbol) {
+  const el = document.getElementById(`thesis-detail-${symbol}`);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
 
 function switchTradeSubTab(tabName) {
   currentTradeSubTab = tabName;
-  const tabs = ['positions', 'trades', 'pk', 'skills'];
+  const tabs = ['positions', 'macro', 'trades', 'pk', 'skills'];
 
   tabs.forEach(t => {
     const btn = document.getElementById(`subtab-btn-${t}`);
@@ -785,12 +837,174 @@ function switchTradeSubTab(tabName) {
 
   if (tabName === 'positions') {
     loadTradingData();
+  } else if (tabName === 'macro') {
+    loadMacroOverview();
   } else if (tabName === 'trades') {
     loadTradingTrades();
   } else if (tabName === 'pk') {
     loadPkCurveData();
   } else if (tabName === 'skills') {
     loadFullTradingSkills();
+  }
+}
+
+// 加载世界局势与长线板块主线全景
+async function loadMacroOverview() {
+  const reportEl = document.getElementById('macro-report-card');
+  const sectorsEl = document.getElementById('macro-sectors-container');
+  const eventsEl = document.getElementById('macro-events-container');
+  if (!reportEl) return;
+
+  try {
+    const res = await fetch('/api/macro/overview');
+    if (!res.ok) return;
+    const data = await res.json();
+
+    const r = data.report;
+    if (!r) {
+      reportEl.innerHTML = '<div style="color: var(--text-muted); font-size: 12px;">尚无《世界局势大趋势简报》，请点击右上角「刷新局势与板块」启动首轮全球研判。</div>';
+    } else {
+      const drivers = (r.key_drivers || []).map(d => `<li>${d}</li>`).join('');
+      reportEl.innerHTML = `
+        <div class="macro-report-head">
+          <span class="macro-regime-badge">${r.macro_regime || '均衡观察'}</span>
+          <span class="macro-report-time">${r.report_date || ''} · ${r.model_name || 'AI'}</span>
+        </div>
+        ${drivers ? `<ul class="macro-drivers-list">${drivers}</ul>` : ''}
+        <div class="macro-report-body">${(r.summary_markdown || '').replace(/\n/g, '<br>')}</div>
+      `;
+    }
+
+    const bullish = data.bullish_sectors || [];
+    const avoid = data.avoid_sectors || [];
+    if (sectorsEl) {
+      if (bullish.length === 0 && avoid.length === 0) {
+        sectorsEl.innerHTML = '<div class="empty-state">暂无活跃板块主线配置</div>';
+      } else {
+        let html = '';
+        if (bullish.length > 0) {
+          html += bullish.map(s => {
+            const leadersHtml = (s.leaders_preview || []).map(ld =>
+              `<button class="leader-chip" onclick="openStockDetail('${ld.symbol}', '${ld.name}')">${ld.name} ${ld.symbol}</button>`
+            ).join('');
+            return `
+              <div class="sector-thesis-card sector-bullish">
+                <div class="sector-card-top">
+                  <span class="sector-title">📈 ${s.sector_name}</span>
+                  <span class="sector-conf-badge">看多置信 ${Number(s.confidence || 0).toFixed(0)}% · ${s.horizon || '3-12个月'}</span>
+                </div>
+                <div class="sector-logic-text">${s.thesis_logic || ''}</div>
+                <div class="sector-inval-text">证伪条件: ${s.invalidation_conditions || '--'}</div>
+                ${leadersHtml ? `<div class="leader-chips-wrap">${leadersHtml}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+        if (avoid.length > 0) {
+          html += avoid.map(s => `
+            <div class="sector-thesis-card sector-avoid">
+              <div class="sector-card-top">
+                <span class="sector-title">⚠️ ${s.sector_name}</span>
+                <span class="sector-avoid-badge">建议规避</span>
+              </div>
+              <div class="sector-logic-text">${s.thesis_logic || ''}</div>
+            </div>
+          `).join('');
+        }
+        sectorsEl.innerHTML = html;
+      }
+    }
+
+    if (eventsEl) {
+      const evs = data.events || [];
+      if (evs.length === 0) {
+        eventsEl.innerHTML = '<div class="empty-state">暂无世界局势快讯记录</div>';
+      } else {
+        eventsEl.innerHTML = evs.slice(0, 20).map(ev => {
+          const srcLabel = ev.source === 'manual' ? '人工研判' : (ev.source || '快讯').toUpperCase();
+          const isManual = ev.source === 'manual';
+          return `
+            <div class="macro-event-item ${isManual ? 'macro-event-manual' : ''}">
+              <div class="macro-event-top">
+                <span class="macro-cat-tag">${ev.category || '宏观'}</span>
+                <span class="macro-src-tag">${srcLabel} · 重要度 ${ev.importance || 3}/5</span>
+                <span class="macro-ev-time">${(ev.published_at || '').slice(5, 16)}</span>
+              </div>
+              <div class="macro-event-title">${ev.title}</div>
+              ${ev.summary && ev.summary !== ev.title ? `<div class="macro-event-summary">${ev.summary}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  } catch (err) {
+    console.error('加载宏观主线异常', err);
+  }
+}
+
+async function refreshMacroAndSectors() {
+  const btn = document.getElementById('btn-refresh-macro');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '推演中...';
+  }
+  showToast('正在采集世界局势并推演长线板块主线...');
+  try {
+    const res = await fetch('/api/macro/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ run_intel: true, include_web_search: false, run_macro_report: true, run_sector_eval: true })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`刷新完成：新增 ${data.added_events || 0} 条全球事件`);
+      loadMacroOverview();
+    } else {
+      alert(data.msg || '刷新失败');
+    }
+  } catch (err) {
+    alert(`刷新世界局势异常: ${err.message}`);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '刷新局势与板块';
+    }
+  }
+}
+
+async function submitManualMacroEvent() {
+  const titleEl = document.getElementById('macro-manual-title');
+  const sumEl = document.getElementById('macro-manual-summary');
+  const catEl = document.getElementById('macro-manual-category');
+  const trigEl = document.getElementById('macro-manual-trigger');
+  const title = (titleEl?.value || '').trim();
+  if (!title) {
+    alert('请填写重大世界局势事件标题');
+    return;
+  }
+  try {
+    const res = await fetch('/api/macro/events/manual', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title,
+        summary: (sumEl?.value || '').trim() || title,
+        category: catEl?.value || '地缘政治',
+        importance: 5,
+        trigger_review: !!(trigEl && trigEl.checked),
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (titleEl) titleEl.value = '';
+      if (sumEl) sumEl.value = '';
+      showToast(data.msg || '重大局势事件已录入');
+      loadMacroOverview();
+    } else {
+      alert(data.msg || '录入失败');
+    }
+  } catch (err) {
+    alert(`提交重大事件异常: ${err.message}`);
   }
 }
 
@@ -1149,10 +1363,10 @@ async function triggerAutoTrade() {
   const btn = document.querySelector('.btn-ai-autotrade');
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<span>⏳ AI 正在分析全市场 5565 支多因子模型与军规...</span>';
+    btn.innerHTML = '<span>⏳ 正在沿看多板块精选行业龙头...</span>';
   }
 
-  showToast('AI 正在执行多因子粗选与军规深度裁决...');
+  showToast('AI 正在对照世界局势与看多板块精选长线龙头...');
 
   try {
     const res = await fetch('/api/trading/auto-trade?max_buy_count=2', { method: 'POST' });
@@ -1194,7 +1408,7 @@ async function triggerAutoTrade() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = '<span>🤖 AI 一键全自动计算建仓</span>';
+      btn.innerHTML = '<span>🤖 长线龙头建仓</span>';
     }
   }
 }
@@ -1220,8 +1434,8 @@ async function triggerAutoSell() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         account_type: 'AI',
-        stop_loss_pct: -5.0,
-        take_profit_pct: 10.0,
+        stop_loss_pct: -15.0,
+        take_profit_pct: null,
         enable_tech_breakdown: true,
         enable_llm_eval: true
       })
@@ -1298,7 +1512,7 @@ async function triggerAutoSell() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = '<span>🛡️ AI 巡检平仓</span>';
+      btn.innerHTML = '<span>🛡️ 逻辑巡检审计</span>';
     }
   }
 }

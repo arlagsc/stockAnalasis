@@ -1531,3 +1531,267 @@ body {
   font-size: 10px;
   color: var(--text-muted);
 }
+
+/* 长线宏观主线与持仓逻辑卡样式 */
+.thesis-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.thesis-sector-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.thesis-status-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.thesis-badge-valid {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+}
+
+.thesis-badge-weak {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FBBF24;
+}
+
+.thesis-badge-invalid {
+  background: rgba(239, 68, 68, 0.2);
+  color: #F87171;
+}
+
+.thesis-badge-legacy {
+  background: rgba(148, 163, 184, 0.18);
+  color: #CBD5E1;
+}
+
+.thesis-peak-tag {
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 2px 4px;
+}
+
+.thesis-detail-box {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-color);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.macro-report-card, .macro-manual-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.macro-report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.macro-regime-badge {
+  background: linear-gradient(135deg, #6366F1, #A855F7);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.macro-report-time {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.macro-drivers-list {
+  padding-left: 16px;
+  margin: 6px 0 8px 0;
+  font-size: 12px;
+  color: var(--accent-cyan);
+  line-height: 1.5;
+}
+
+.macro-report-body {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.macro-card-subtitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.macro-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.macro-textarea {
+  resize: vertical;
+  min-height: 48px;
+}
+
+.macro-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.macro-check-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.macro-sectors-container, .macro-events-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sector-thesis-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.sector-bullish {
+  border-left: 3px solid #EF4444;
+}
+
+.sector-avoid {
+  border-left: 3px solid #F59E0B;
+  opacity: 0.9;
+}
+
+.sector-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sector-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sector-conf-badge {
+  font-size: 10px;
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.16);
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.sector-avoid-badge {
+  font-size: 10px;
+  color: #FCD34D;
+  background: rgba(245, 158, 11, 0.16);
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.sector-logic-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.sector-inval-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.leader-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.leader-chip {
+  font-size: 11px;
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.macro-event-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.macro-event-manual {
+  border-left: 3px solid var(--accent-purple);
+}
+
+.macro-event-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  margin-bottom: 4px;
+  gap: 6px;
+}
+
+.macro-cat-tag {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.macro-src-tag {
+  color: var(--text-muted);
+}
+
+.macro-ev-time {
+  color: var(--text-muted);
+}
+
+.macro-event-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.macro-event-summary {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.45;
+}

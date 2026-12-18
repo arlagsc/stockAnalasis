@@ -154,15 +154,177 @@ class TraderSkill(Base):
     is_active = Column(Boolean, default=True, index=True, comment="是否激活注入 Prompt")
     created_at = Column(DateTime, default=datetime.now, comment="沉淀时间")
 
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "category": self.category,
+            "rule_title": self.rule_title,
+            "rule_markdown": self.rule_markdown,
+            "win_rate_score": self.win_rate_score,
+            "from_symbol": self.from_symbol,
+            "is_active": self.is_active,
+            "created_at": self.created_at.strftime("%Y-%m-%d %H:%M:%S") if self.created_at else "",
+        }
+
+
+class MacroEvent(Base):
+    """世界局势与宏观财经事件库"""
+    __tablename__ = "macro_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    event_hash = Column(String(64), unique=True, nullable=False, index=True, comment="标题规范化 MD5 去重摘要")
+    title = Column(String(256), nullable=False, comment="事件标题")
+    summary = Column(Text, nullable=False, default="", comment="事件核心内容摘要")
+    category = Column(String(32), default="地缘政治", index=True, comment="五维分类")
+    source = Column(String(32), default="cls", index=True, comment="来源标识: cls/sina/akshare/web_search/manual")
+    importance = Column(Integer, default=3, index=True, comment="重要度评分 1~5，人工录入默认为 5")
+    published_at = Column(DateTime, default=datetime.now, index=True, comment="事件发布时间")
+    created_at = Column(DateTime, default=datetime.now, comment="入库时间")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "event_hash": self.event_hash,
+            "title": self.title,
+            "summary": self.summary,
+            "category": self.category,
+            "source": self.source,
+            "importance": self.importance,
+            "published_at": self.published_at.strftime("%Y-%m-%d %H:%M:%S") if self.published_at else "",
+            "created_at": self.created_at.strftime("%Y-%m-%d %H:%M:%S") if self.created_at else "",
+        }
+
+
+class MacroTrendReport(Base):
+    """世界局势大趋势研报"""
+    __tablename__ = "macro_trend_reports"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    report_date = Column(String(16), nullable=False, index=True, comment="研报日期 YYYY-MM-DD")
+    macro_regime = Column(String(64), nullable=False, default="均衡观察", comment="宏观定调标签")
+    key_drivers_json = Column(Text, nullable=False, default="[]", comment="核心国际驱动变量 JSON 数组")
+    summary_markdown = Column(Text, nullable=False, default="", comment="世界局势与大趋势分析正文")
+    model_name = Column(String(64), nullable=False, default="", comment="生成研报所使用的模型名称")
+    created_at = Column(DateTime, default=datetime.now, index=True, comment="生成时间")
+
+    def to_dict(self) -> Dict[str, Any]:
+        import json
+        try:
+            drivers = json.loads(self.key_drivers_json or "[]")
+        except Exception:
+            drivers = []
+        return {
+            "id": self.id,
+            "report_date": self.report_date,
+            "macro_regime": self.macro_regime,
+            "key_drivers": drivers,
+            "key_drivers_json": self.key_drivers_json,
+            "summary_markdown": self.summary_markdown,
+            "model_name": self.model_name,
+            "created_at": self.created_at.strftime("%Y-%m-%d %H:%M:%S") if self.created_at else "",
+        }
+
+
+class SectorThesis(Base):
+    """板块主线逻辑表"""
+    __tablename__ = "sector_theses"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    report_id = Column(Integer, nullable=False, index=True, comment="关联 macro_trend_reports.id")
+    sector_name = Column(String(64), nullable=False, index=True, comment="标准赛道名称")
+    stance = Column(String(16), nullable=False, default="BULLISH", index=True, comment="立场: BULLISH / AVOID")
+    confidence = Column(Float, default=75.0, comment="逻辑置信度评分 0~100")
+    horizon = Column(String(32), default="3-12个月", comment="逻辑兑现周期")
+    thesis_logic = Column(Text, nullable=False, default="", comment="世界局势至该板块的传导因果链")
+    invalidation_conditions = Column(Text, nullable=False, default="", comment="逻辑证伪条件")
+    is_active = Column(Boolean, default=True, index=True, comment="是否为当前生效配置")
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now, comment="更新时间")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "report_id": self.report_id,
+            "sector_name": self.sector_name,
+            "stance": self.stance,
+            "confidence": self.confidence,
+            "horizon": self.horizon,
+            "thesis_logic": self.thesis_logic,
+            "invalidation_conditions": self.invalidation_conditions,
+            "is_active": self.is_active,
+            "updated_at": self.updated_at.strftime("%Y-%m-%d %H:%M:%S") if self.updated_at else "",
+        }
+
+
+class PositionThesis(Base):
+    """持仓长线投资逻辑卡"""
+    __tablename__ = "position_theses"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    account_type = Column(String(32), nullable=False, default="AI", index=True, comment="归属账户 AI / MANUAL")
+    symbol = Column(String(16), nullable=False, index=True, comment="6 位股票代码")
+    name = Column(String(64), nullable=False, default="", comment="股票简称")
+    sector_name = Column(String(64), default="", index=True, comment="所属标准赛道名称")
+    sector_thesis_id = Column(Integer, nullable=True, comment="关联 sector_theses.id")
+    buy_logic = Column(Text, nullable=False, default="", comment="建仓核心长线逻辑")
+    invalidation_conditions = Column(Text, nullable=False, default="", comment="持仓退出触发的证伪条件")
+    entry_price = Column(Float, default=0.0, comment="首次建仓参考成本价")
+    peak_price = Column(Float, default=0.0, comment="建仓后持续追踪的最高价")
+    last_review_status = Column(String(24), default="VALID", index=True, comment="VALID / WEAKENING / INVALIDATED / LEGACY")
+    last_review_note = Column(Text, default="", comment="最近一次逻辑复核结论")
+    last_reviewed_at = Column(DateTime, nullable=True, comment="最近一次复核时间")
+    status = Column(String(16), default="OPEN", index=True, comment="生命周期状态: OPEN / CLOSED")
+    created_at = Column(DateTime, default=datetime.now, comment="创建时间")
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now, comment="更新时间")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "account_type": self.account_type,
+            "symbol": self.symbol,
+            "name": self.name,
+            "sector_name": self.sector_name,
+            "sector_thesis_id": self.sector_thesis_id,
+            "buy_logic": self.buy_logic,
+            "invalidation_conditions": self.invalidation_conditions,
+            "entry_price": self.entry_price,
+            "peak_price": self.peak_price,
+            "last_review_status": self.last_review_status,
+            "last_review_note": self.last_review_note,
+            "last_reviewed_at": self.last_reviewed_at.strftime("%Y-%m-%d %H:%M:%S") if self.last_reviewed_at else "",
+            "status": self.status,
+            "created_at": self.created_at.strftime("%Y-%m-%d %H:%M:%S") if self.created_at else "",
+            "updated_at": self.updated_at.strftime("%Y-%m-%d %H:%M:%S") if self.updated_at else "",
+        }
+
+
 class DatabaseManager:
     """本地数据库会话管理器"""
 
     def __init__(self):
-        db_uri = f"sqlite:///{config.db_path}"
+        self.db_uri = f"sqlite:///{config.db_path}"
+        self.engine = create_engine(
+            self.db_uri,
+            echo=False,
+            connect_args={"check_same_thread": False},  # 支持多线程并发读写
+        )
+        self.session_factory = sessionmaker(bind=self.engine)
+        self.Session = scoped_session(self.session_factory)
+        self._init_db()
+
+    def rebind_database(self, db_uri: str):
+        """重新绑定数据库连接地址并自动建表（供测试环境隔离使用）"""
+        try:
+            self.Session.remove()
+            if self.engine is not None:
+                self.engine.dispose()
+        except Exception as e:
+            logger.debug("释放旧数据库连接池时忽略异常: %s", str(e))
+
+        self.db_uri = db_uri
         self.engine = create_engine(
             db_uri,
             echo=False,
-            connect_args={"check_same_thread": False},  # 支持多线程并发读写
+            connect_args={"check_same_thread": False},
         )
         self.session_factory = sessionmaker(bind=self.engine)
         self.Session = scoped_session(self.session_factory)
@@ -172,7 +334,7 @@ class DatabaseManager:
         """自动建表与升级结构"""
         try:
             Base.metadata.create_all(self.engine)
-            logger.info("SQLite 数据库初始化与表结构校验完成。路径: %s", config.db_path)
+            logger.info("SQLite 数据库初始化与表结构校验完成。路径: %s", self.db_uri)
         except Exception as e:
             logger.error("数据库初始化异常: %s", str(e))
 

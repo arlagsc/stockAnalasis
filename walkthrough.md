@@ -42,15 +42,16 @@ graph TD
 ### 3.1 基础设施层 (`app/core/`)
 | 文件路径 | 核心类 / 关键函数 | 功能说明 |
 | :--- | :--- | :--- |
-| [`app/core/config.py`](file:///d:/AI/stockAnalasis/app/core/config.py) | `AppConfig` | 跨平台路径管理（`platformdirs`）、日志配置、默认大模型厂商预设字典。 |
+| [`app/core/config.py`](file:///d:/AI/stockAnalasis/app/core/config.py) | `AppConfig` | 跨平台路径管理（`platformdirs`）、日志配置、大模型厂商预设、可选宏观联网搜索与长线风控阈值配置。 |
 | [`app/core/security.py`](file:///d:/AI/stockAnalasis/app/core/security.py) | `SecurityManager.save_api_keys()`<br>`SecurityManager.load_api_keys()` | 基于本地 Fernet 对称密钥安全加解密各大模型 API Key，杜绝明文落盘。 |
-| [`app/core/database.py`](file:///d:/AI/stockAnalasis/app/core/database.py) | `DatabaseManager`<br>`StockBasic`, `Watchlist`, `AnalysisReport` | SQLAlchemy ORM 模型定义与 SQLite 连接池，提供自选股与历史研报持久化。 |
+| [`app/core/database.py`](file:///d:/AI/stockAnalasis/app/core/database.py) | `DatabaseManager`<br>`StockBasic`, `MacroEvent`, `MacroTrendReport`, `SectorThesis`, `PositionThesis` | SQLAlchemy ORM 模型定义与 SQLite 连接池，包含自选股、虚拟交易及四张长线宏观/板块/持仓逻辑卡增量表。 |
 
 ### 3.2 数据与指标引擎 (`app/data/`)
 | 文件路径 | 核心类 / 关键函数 | 功能说明 |
 | :--- | :--- | :--- |
-| [`app/data/fetcher.py`](file:///d:/AI/stockAnalasis/app/data/fetcher.py) | `DataFetcher.fetch_all_stock_basics()`<br>`DataFetcher.fetch_stock_daily_kline()` | 封装 AkShare 接口，拉取全市场行情、分时日 K、财务指标与新闻，内置离线 Mock 保护。 |
-| [`app/data/indicators.py`](file:///d:/AI/stockAnalasis/app/data/indicators.py) | `IndicatorEngine.calculate_all_indicators()` | Pandas 向量化计算 MA5/10/20/60、MACD、RSI6/12/24、布林线 BOLL、KDJ 等指标。 |
+| [`app/data/fetcher.py`](file:///d:/AI/stockAnalasis/app/data/fetcher.py) | `DataFetcher.fetch_all_stock_basics()`<br>`DataFetcher.fetch_financial_summary()`<br>`DataFetcher.fetch_cls_global_news()` | 全市场行情、日 K 线、真实财务摘要采集及财联社/新浪/AkShare 全球财经快讯采集通道。 |
+| [`app/data/indicators.py`](file:///d:/AI/stockAnalasis/app/data/indicators.py) | `IndicatorEngine.calculate_all_indicators()` | Pandas 向量化计算 MA5/10/20/60/120/250、区间涨跌幅、年高回撤、MACD、RSI、BOLL、KDJ 等指标。 |
+| [`app/data/sector_catalog.json`](file:///d:/AI/stockAnalasis/app/data/sector_catalog.json) | 28 个标准化长线赛道词典 | 定义 28 个标准化 A 股长线行业/赛道及 336 支核心权重龙头标的映射，彻底消除行业分类盲区。 |
 | [`app/data/cache_manager.py`](file:///d:/AI/stockAnalasis/app/data/cache_manager.py) | `CacheManager.get_stocks_dataframe()`<br>`CacheManager.sync_stocks_from_source()` | 控制 4 小时缓存过期策略，维护本地 SQLite 与内存 DataFrame 缓存。 |
 
 ### 3.3 大模型与业务服务层 (`app/ai/`, `app/services/`)
@@ -60,11 +61,13 @@ graph TD
 | [`app/ai/prompts.py`](file:///d:/AI/stockAnalasis/app/ai/prompts.py) | `STOCK_ANALYSIS_SYSTEM_PROMPT`<br>`TRADE_REFLECTION_SYSTEM_PROMPT`<br>`AUTO_TRADE_SYSTEM_PROMPT` | 个股深度研报、自然语言选股、精选推荐、平仓归因反思与 AI 自动建仓决策提示词模板。 |
 | [`app/ai/skill_engine.py`](file:///d:/AI/stockAnalasis/app/ai/skill_engine.py) | `SkillEngine.reflect_on_trade()`<br>`SkillEngine.get_active_skills_prompt_block()` | 操盘技能演进中枢：平仓触发 LLM 归因反思沉淀军规战则，并在后续推荐决策时动态提取 Few-Shot 注入。 |
 | [`app/services/trading_service.py`](file:///d:/AI/stockAnalasis/app/services/trading_service.py) | `TradingService.reset_account()`<br>`TradingService.buy_stock()`<br>`TradingService.sell_stock()`<br>`TradingService.refresh_positions_quotes()` | A 股仿真撮合引擎：支持自定义初始本金、100 股整数倍买入、T+1 纪律锁定/跨日解冻、真实印花税与佣金扣减。 |
-| [`app/services/auto_trader.py`](file:///d:/AI/stockAnalasis/app/services/auto_trader.py) | `AutoTrader.execute_auto_trading()` | AI 智能建仓决策中枢：双层风控核验、全市场 5565 支多因子粗选、操盘军规 (SKILL) 注入深度裁决、动态分仓计算与合规撮合。 |
+| [`app/services/macro_intel_service.py`](file:///d:/AI/stockAnalasis/app/services/macro_intel_service.py) | `MacroIntelService.collect_global_news()`<br>`MacroIntelService.add_manual_event()`<br>`MacroIntelService.generate_macro_report()` | 全球局势情报采集与宏观研判中枢：四通道混合采集、MD5 去重、五维归类、14 天滚动窗口与宏观简报合成。 |
+| [`app/services/sector_research_service.py`](file:///d:/AI/stockAnalasis/app/services/sector_research_service.py) | `SectorResearchService.sync_industry_mapping()`<br>`SectorResearchService.evaluate_sectors()` | 板块主线推演中枢：28 标准赛道强弱快照、白名单硬校验输出看多/规避板块、幂等回填 `stock_basic.industry`。 |
+| [`app/services/auto_trader.py`](file:///d:/AI/stockAnalasis/app/services/auto_trader.py) | `AutoTrader.execute_auto_trading()`<br>`AutoTrader.execute_auto_selling()`<br>`AutoTrader.review_position_theses()` | 长线龙头托管中枢：看多板块内四步龙头漏斗、逻辑卡绑定、逻辑证伪/MA60+MA120 共振/-15% 止损/+35% 后回撤 15% 移动保护。 |
 | [`app/services/screener_service.py`](file:///d:/AI/stockAnalasis/app/services/screener_service.py) | `ScreenerService.screen_by_natural_language()`<br>`ScreenerService.execute_filter_plan()` | 两阶段漏斗筛选：本地量化粗排将 5000+ 只降至 20~50 候选池 + 自然语言选股。 |
 | [`app/services/recommend_service.py`](file:///d:/AI/stockAnalasis/app/services/recommend_service.py) | `RecommendService.generate_recommendations()` | 复合因子综合评分 + 动态注入活跃操盘军规 + 大模型深度精选。 |
 | [`app/services/watchlist_service.py`](file:///d:/AI/stockAnalasis/app/services/watchlist_service.py) | `WatchlistService.add_to_watchlist()`<br>`WatchlistService.get_watchlist_with_quotes()` | 自选股池增删改查、自定义分组及与实时量价行情合并。 |
-| [`app/services/scheduler_service.py`](file:///d:/AI/stockAnalasis/app/services/scheduler_service.py) | `AutonomousScheduler.start()`<br>`AutonomousScheduler.pause()`<br>`AutonomousScheduler.emergency_stop()`<br>`AutonomousScheduler.reset_emergency_stop()` | A 股交易节律后台守护引擎：精准驱动 09:35 进攻建仓、盘中 15 分钟巡检风控、14:45 尾盘定型与 15:30 收盘复盘，内置全局急停熔断。 |
+| [`app/services/scheduler_service.py`](file:///d:/AI/stockAnalasis/app/services/scheduler_service.py) | `AutonomousScheduler.start()`<br>`AutonomousScheduler.trigger_major_event_review()`<br>`AutonomousScheduler.emergency_stop()` | 低频长线事件驱动调度引擎：每日 08:30/18:00 情报采集、15:15 轻量风控、周日 20:00 宏观板块大研判与重大事件应急复核。 |
 
 ### 3.4 表现层 (`app/ui/`)
 | 文件路径 | 核心类 / 关键控件 | 功能说明 |
@@ -600,6 +603,40 @@ graph TD
     - 此前所有服务器化部署、IIS 反向代理、移动端 PWA 与实时行情修复代码均提交并推送至 `master` 分支；
     - 针对 GitHub 默认主分支规范与远程多分支一致性诉求，将 `master` 分支最新提交（`3fc9a55`）以 Fast-forward（快进）方式无损合并至本地 `main` 分支，并全量推送到远程 `origin/main` 与 `origin/master`；
     - 确保在 GitHub 远程仓库无论检视 `main` 还是 `master` 分支，均保持 100% 同步的最新生产态代码。
+- **2026-12-18 [世界局势驱动的长线股票 AI 托管策略重构与 Web 宏观主线面板落地]**：
+  - **问题根因与改造目标**：
+    - 针对原 AI 托管“全市场单日追涨 + 每 15 分钟巡检 + `-5%` 硬止损 / `+10%` 固定止盈 + 行业分类全为 `常规板块` + 财务摘要写死默认值”导致的短线频繁磨损问题，全面重构为“世界局势 -> 看多板块 -> 行业龙头 -> 逻辑主导长线持有”的自上而下三层解耦体系（规格文档见 [`2026-12-18-long-term-macro-strategy-design.md`](file:///d:/AI/stockAnalasis/docs/superpowers/specs/2026-12-18-long-term-macro-strategy-design.md)）。
+  - **三层策略架构图**：
+    ```mermaid
+    flowchart TD
+        Intel["第一层: MacroIntelService (财联社/新浪/AkShare/可选联网/人工录入)"] --> Events[("macro_events")]
+        Events --> ReportGen["14 天滚动窗口宏观合成"]
+        ReportGen --> Reports[("macro_trend_reports")]
+        Reports --> SectorEval["第二层: SectorResearchService (28 标准赛道白名单)"]
+        Catalog["sector_catalog.json (336 支核心龙头)"] --> SectorEval
+        SectorEval --> Sectors[("sector_theses: BULLISH / AVOID")]
+        Sectors --> Funnel["第三层: AutoTrader 四步龙头漏斗 + 真实财务 + MA60/MA120"]
+        Funnel --> Buy["仿真撮合与仓位纪律 (<=5支, 单板块<=2支, 单票<=25%)"]
+        Buy --> Theses[("position_theses 长线逻辑卡")]
+        Theses --> Exit["逻辑主导退出 (逻辑证伪 / MA60+MA120 共振 / -15% 止损 / +35% 后回撤 15%)"]
+    ```
+  - **核心改动清单**：
+    1. **配置与数据库增量扩展 ([`app/core/config.py`](file:///d:/AI/stockAnalasis/app/core/config.py), [`app/core/database.py`](file:///d:/AI/stockAnalasis/app/core/database.py))**：
+       - 增量新增 `MacroEvent`、`MacroTrendReport`、`SectorThesis`、`PositionThesis` 四张 ORM 表，零破坏向后兼容既有表与数据；新增 `DatabaseManager.rebind_database()` 支持测试数据库完全隔离；新增可选联网搜索配置与长线风控参数。
+    2. **真实基本面、全球快讯与长周期指标 ([`app/data/fetcher.py`](file:///d:/AI/stockAnalasis/app/data/fetcher.py), [`app/data/indicators.py`](file:///d:/AI/stockAnalasis/app/data/indicators.py))**：
+       - `fetch_financial_summary()` 接入真实财务指标通道并在失败时显式返回 `data_available=False`（废除静态假默认值）；新增财联社、新浪 7x24 与 AkShare 全球快讯采集通道；`IndicatorEngine` 扩展 `MA120`、`MA250`、20/60/120 日涨跌幅与距 1 年高点回撤。
+    3. **第一/二层投研服务与长线 Prompt ([`app/data/sector_catalog.json`](file:///d:/AI/stockAnalasis/app/data/sector_catalog.json), [`app/services/macro_intel_service.py`](file:///d:/AI/stockAnalasis/app/services/macro_intel_service.py), [`app/services/sector_research_service.py`](file:///d:/AI/stockAnalasis/app/services/sector_research_service.py), [`app/ai/prompts.py`](file:///d:/AI/stockAnalasis/app/ai/prompts.py), [`app/ai/skill_engine.py`](file:///d:/AI/stockAnalasis/app/ai/skill_engine.py))**：
+       - 预置 28 个标准长线赛道与 336 支核心龙头代码池（纳入 `stock_ai.spec`），提供 `sync_industry_mapping()` 幂等回填 `stock_basic.industry`；新增宏观研判、板块推演、长线建仓、逻辑卡审计四套 Prompt 与长线默认军规。
+    4. **第三层长线建仓退出与低频调度 ([`app/services/auto_trader.py`](file:///d:/AI/stockAnalasis/app/services/auto_trader.py), [`app/services/scheduler_service.py`](file:///d:/AI/stockAnalasis/app/services/scheduler_service.py))**：
+       - 建仓限定在 `BULLISH >= 75` 板块龙头池内，剔除 ST、亏损、小微盘与 20 日涨幅 `> 35%` 过热股，自动绑定持仓逻辑卡；
+       - 退出遵循逻辑证伪优先、MA60+MA120 与 `WEAKENING` 共振、`-15%` 宽幅硬止损、`+35%` 后回撤 `15%` 移动保护，并支持遗留旧仓 (`LEGACY`) 平滑清退；大模型不可用时严禁盲买；
+       - 调度器改为每日 `08:30`/`18:00` 情报采集、`15:15` 盘后轻量风控、周日 `20:00` 周度大研判及重大事件 (`importance=5`) 应急复核。
+    5. **API 与 Web / PWA 端可视面板 ([`app/web/api.py`](file:///d:/AI/stockAnalasis/app/web/api.py), [`app/web/static/index.html`](file:///d:/AI/stockAnalasis/app/web/static/index.html), [`app/web/static/js/app.js`](file:///d:/AI/stockAnalasis/app/web/static/js/app.js), [`app/web/static/css/style.css`](file:///d:/AI/stockAnalasis/app/web/static/css/style.css))**：
+       - 新增 `GET /api/macro/overview`、`POST /api/macro/refresh`、`POST /api/macro/events/manual`、`GET /api/trading/theses`；
+       - Web 端操盘工作台新增【宏观主线】页签（世界局势简报卡、人工录入重大事件表单、看多/规避板块矩阵与快讯时间轴），并在 AI 持仓卡片关联逻辑状态徽章与可展开逻辑详情。
+  - **独立测试库验证结果**：
+    - 在隔离临时 SQLite 数据库上运行 [`tests/test_macro_intel.py`](file:///d:/AI/stockAnalasis/tests/test_macro_intel.py)、[`tests/test_sector_research.py`](file:///d:/AI/stockAnalasis/tests/test_sector_research.py)、[`tests/test_long_term_trader.py`](file:///d:/AI/stockAnalasis/tests/test_long_term_trader.py)、[`tests/test_long_term_scheduler_and_api.py`](file:///d:/AI/stockAnalasis/tests/test_long_term_scheduler_and_api.py) 以及既有 `test_auto_sell.py`、`test_scheduler.py`、`test_server_auth.py`、`test_db_path.py`，全部 **31 项用例 100% PASSED**（另有 `test_mobile_api.py` 9/9 PASSED）；未修改生产或根目录 `stock_ai.db`。
+
 
 
 

@@ -128,6 +128,16 @@ class AppConfig:
         self.llm_timeout_seconds = 120  # 大模型推理专用超时时长（秒，预留长提示词与私有部署响应窗口）
         self.max_retry_times = 3  # 网络失败最大重试次数
 
+        # 长线宏观驱动托管策略配置
+        self.macro_search_provider = os.getenv("STOCKAI_MACRO_SEARCH_PROVIDER", "none")
+        self.macro_search_api_key = os.getenv("STOCKAI_MACRO_SEARCH_API_KEY", "")
+        self.long_term_stop_loss_pct = -15.0
+        self.long_term_trailing_activation_pct = 35.0
+        self.long_term_trailing_drawdown_pct = 15.0
+        self.long_term_max_positions = 5
+        self.long_term_max_per_sector = 2
+        self.long_term_max_single_weight = 0.25
+
     def _setup_logging(self):
         """配置应用程序全局日志记录"""
         logger = logging.getLogger("StockAI")
@@ -178,6 +188,10 @@ class AppConfig:
             if "cache_expiry_hours" in data:
                 self.cache_expiry_hours = data["cache_expiry_hours"]
 
+            # 仅在未通过环境变量强制指定时，从本地配置读取搜索服务商（API Key 不落盘）
+            if not os.getenv("STOCKAI_MACRO_SEARCH_PROVIDER") and data.get("macro_search_provider"):
+                self.macro_search_provider = str(data["macro_search_provider"]).strip() or "none"
+
             self.logger.info("已成功装载本地持久化配置 settings.json，当前服务商: %s", self.current_provider_name)
         except Exception as e:
             self.logger.warning("读取本地 settings.json 失败: %s", str(e))
@@ -195,6 +209,7 @@ class AppConfig:
             data = {
                 "current_provider_name": self.current_provider_name,
                 "cache_expiry_hours": self.cache_expiry_hours,
+                "macro_search_provider": self.macro_search_provider,
                 "providers": providers_dump,
             }
             with open(self.config_json_path, "w", encoding="utf-8") as f:

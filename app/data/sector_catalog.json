@@ -1,0 +1,1906 @@
+[
+  {
+    "sector_name": "黄金与贵金属",
+    "group": "资源与避险",
+    "min_market_cap_yi": 100.0,
+    "description": "避险属性与货币周期双重驱动的贵金属核心标的",
+    "leaders": [
+      {
+        "symbol": "600547",
+        "name": "山东黄金",
+        "tier": 1
+      },
+      {
+        "symbol": "600489",
+        "name": "中金黄金",
+        "tier": 1
+      },
+      {
+        "symbol": "601899",
+        "name": "紫金矿业",
+        "tier": 1
+      },
+      {
+        "symbol": "600988",
+        "name": "赤峰黄金",
+        "tier": 1
+      },
+      {
+        "symbol": "000975",
+        "name": "山金国际",
+        "tier": 1
+      },
+      {
+        "symbol": "600916",
+        "name": "中国黄金",
+        "tier": 2
+      },
+      {
+        "symbol": "002237",
+        "name": "恒邦股份",
+        "tier": 2
+      },
+      {
+        "symbol": "601069",
+        "name": "西部黄金",
+        "tier": 2
+      },
+      {
+        "symbol": "001337",
+        "name": "四川黄金",
+        "tier": 2
+      },
+      {
+        "symbol": "002155",
+        "name": "湖南黄金",
+        "tier": 2
+      },
+      {
+        "symbol": "000506",
+        "name": "招金黄金",
+        "tier": 2
+      },
+      {
+        "symbol": "300139",
+        "name": "晓程科技",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "工业金属（铜铝）",
+    "group": "资源与避险",
+    "min_market_cap_yi": 100.0,
+    "description": "全球制造业周期、新能源需求与供给约束驱动的铜铝龙头",
+    "leaders": [
+      {
+        "symbol": "601600",
+        "name": "中国铝业",
+        "tier": 1
+      },
+      {
+        "symbol": "603993",
+        "name": "洛阳钼业",
+        "tier": 1
+      },
+      {
+        "symbol": "600362",
+        "name": "江西铜业",
+        "tier": 1
+      },
+      {
+        "symbol": "000878",
+        "name": "云南铜业",
+        "tier": 1
+      },
+      {
+        "symbol": "000630",
+        "name": "铜陵有色",
+        "tier": 1
+      },
+      {
+        "symbol": "601168",
+        "name": "西部矿业",
+        "tier": 2
+      },
+      {
+        "symbol": "000807",
+        "name": "云铝股份",
+        "tier": 2
+      },
+      {
+        "symbol": "000933",
+        "name": "神火股份",
+        "tier": 2
+      },
+      {
+        "symbol": "002532",
+        "name": "天山铝业",
+        "tier": 2
+      },
+      {
+        "symbol": "600219",
+        "name": "南山铝业",
+        "tier": 2
+      },
+      {
+        "symbol": "603979",
+        "name": "金诚信",
+        "tier": 2
+      },
+      {
+        "symbol": "000923",
+        "name": "河钢资源",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "战略小金属与稀土",
+    "group": "资源与避险",
+    "min_market_cap_yi": 100.0,
+    "description": "地缘博弈与高端制造出口管制受益的稀土及战略金属龙头",
+    "leaders": [
+      {
+        "symbol": "600111",
+        "name": "北方稀土",
+        "tier": 1
+      },
+      {
+        "symbol": "000831",
+        "name": "中国稀土",
+        "tier": 1
+      },
+      {
+        "symbol": "600392",
+        "name": "盛和资源",
+        "tier": 1
+      },
+      {
+        "symbol": "600549",
+        "name": "厦门钨业",
+        "tier": 1
+      },
+      {
+        "symbol": "000657",
+        "name": "中钨高新",
+        "tier": 1
+      },
+      {
+        "symbol": "002378",
+        "name": "章源钨业",
+        "tier": 2
+      },
+      {
+        "symbol": "000960",
+        "name": "锡业股份",
+        "tier": 2
+      },
+      {
+        "symbol": "601958",
+        "name": "金钼股份",
+        "tier": 2
+      },
+      {
+        "symbol": "600497",
+        "name": "驰宏锌锗",
+        "tier": 2
+      },
+      {
+        "symbol": "600456",
+        "name": "宝钛股份",
+        "tier": 2
+      },
+      {
+        "symbol": "000962",
+        "name": "东方钽业",
+        "tier": 2
+      },
+      {
+        "symbol": "603799",
+        "name": "华友钴业",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "石油与油气开采",
+    "group": "资源与避险",
+    "min_market_cap_yi": 100.0,
+    "description": "国际油价周期、地缘冲突溢价与能源安全核心资产",
+    "leaders": [
+      {
+        "symbol": "600938",
+        "name": "中国海油",
+        "tier": 1
+      },
+      {
+        "symbol": "601857",
+        "name": "中国石油",
+        "tier": 1
+      },
+      {
+        "symbol": "600028",
+        "name": "中国石化",
+        "tier": 1
+      },
+      {
+        "symbol": "600256",
+        "name": "广汇能源",
+        "tier": 1
+      },
+      {
+        "symbol": "601808",
+        "name": "中海油服",
+        "tier": 1
+      },
+      {
+        "symbol": "600583",
+        "name": "海油工程",
+        "tier": 2
+      },
+      {
+        "symbol": "600968",
+        "name": "海油发展",
+        "tier": 2
+      },
+      {
+        "symbol": "002353",
+        "name": "杰瑞股份",
+        "tier": 2
+      },
+      {
+        "symbol": "603619",
+        "name": "中曼石油",
+        "tier": 2
+      },
+      {
+        "symbol": "600777",
+        "name": "新潮能源",
+        "tier": 2
+      },
+      {
+        "symbol": "300191",
+        "name": "潜能恒信",
+        "tier": 2
+      },
+      {
+        "symbol": "600871",
+        "name": "石化油服",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "煤炭能源",
+    "group": "资源与避险",
+    "min_market_cap_yi": 100.0,
+    "description": "能源保供与高股息现金流煤炭龙头",
+    "leaders": [
+      {
+        "symbol": "601088",
+        "name": "中国神华",
+        "tier": 1
+      },
+      {
+        "symbol": "601225",
+        "name": "陕西煤业",
+        "tier": 1
+      },
+      {
+        "symbol": "601898",
+        "name": "中煤能源",
+        "tier": 1
+      },
+      {
+        "symbol": "600188",
+        "name": "兖矿能源",
+        "tier": 1
+      },
+      {
+        "symbol": "601699",
+        "name": "潞安环能",
+        "tier": 1
+      },
+      {
+        "symbol": "000983",
+        "name": "山西焦煤",
+        "tier": 2
+      },
+      {
+        "symbol": "600546",
+        "name": "山煤国际",
+        "tier": 2
+      },
+      {
+        "symbol": "600985",
+        "name": "淮北矿业",
+        "tier": 2
+      },
+      {
+        "symbol": "601666",
+        "name": "平煤股份",
+        "tier": 2
+      },
+      {
+        "symbol": "600348",
+        "name": "华阳股份",
+        "tier": 2
+      },
+      {
+        "symbol": "601001",
+        "name": "晋控煤业",
+        "tier": 2
+      },
+      {
+        "symbol": "002128",
+        "name": "电投能源",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "国防军工",
+    "group": "自主可控与高端制造",
+    "min_market_cap_yi": 100.0,
+    "description": "地缘安全格局重塑与装备现代化长期受益标的",
+    "leaders": [
+      {
+        "symbol": "600760",
+        "name": "中航沈飞",
+        "tier": 1
+      },
+      {
+        "symbol": "600893",
+        "name": "航发动力",
+        "tier": 1
+      },
+      {
+        "symbol": "000768",
+        "name": "中航西飞",
+        "tier": 1
+      },
+      {
+        "symbol": "002179",
+        "name": "中航光电",
+        "tier": 1
+      },
+      {
+        "symbol": "600862",
+        "name": "中航高科",
+        "tier": 1
+      },
+      {
+        "symbol": "300699",
+        "name": "光威复材",
+        "tier": 2
+      },
+      {
+        "symbol": "688122",
+        "name": "西部超导",
+        "tier": 2
+      },
+      {
+        "symbol": "300395",
+        "name": "菲利华",
+        "tier": 2
+      },
+      {
+        "symbol": "600118",
+        "name": "中国卫星",
+        "tier": 2
+      },
+      {
+        "symbol": "002465",
+        "name": "海格通信",
+        "tier": 2
+      },
+      {
+        "symbol": "600562",
+        "name": "国睿科技",
+        "tier": 2
+      },
+      {
+        "symbol": "002025",
+        "name": "航天电器",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "半导体设备与材料",
+    "group": "自主可控与高端制造",
+    "min_market_cap_yi": 100.0,
+    "description": "芯片产业链自主可控、国产替代核心设备与材料龙头",
+    "leaders": [
+      {
+        "symbol": "002371",
+        "name": "北方华创",
+        "tier": 1
+      },
+      {
+        "symbol": "688012",
+        "name": "中微公司",
+        "tier": 1
+      },
+      {
+        "symbol": "688072",
+        "name": "拓荆科技",
+        "tier": 1
+      },
+      {
+        "symbol": "688082",
+        "name": "盛美上海",
+        "tier": 1
+      },
+      {
+        "symbol": "688120",
+        "name": "华海清科",
+        "tier": 1
+      },
+      {
+        "symbol": "688037",
+        "name": "芯源微",
+        "tier": 2
+      },
+      {
+        "symbol": "688126",
+        "name": "沪硅产业",
+        "tier": 2
+      },
+      {
+        "symbol": "300054",
+        "name": "鼎龙股份",
+        "tier": 2
+      },
+      {
+        "symbol": "688019",
+        "name": "安集科技",
+        "tier": 2
+      },
+      {
+        "symbol": "002409",
+        "name": "雅克科技",
+        "tier": 2
+      },
+      {
+        "symbol": "300666",
+        "name": "江丰电子",
+        "tier": 2
+      },
+      {
+        "symbol": "300346",
+        "name": "南大光电",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "算力芯片与服务器",
+    "group": "自主可控与高端制造",
+    "min_market_cap_yi": 100.0,
+    "description": "全球与国内 AI 算力基础设施资本开支核心受益龙头",
+    "leaders": [
+      {
+        "symbol": "688041",
+        "name": "海光信息",
+        "tier": 1
+      },
+      {
+        "symbol": "688256",
+        "name": "寒武纪",
+        "tier": 1
+      },
+      {
+        "symbol": "603019",
+        "name": "中科曙光",
+        "tier": 1
+      },
+      {
+        "symbol": "601138",
+        "name": "工业富联",
+        "tier": 1
+      },
+      {
+        "symbol": "000977",
+        "name": "浪潮信息",
+        "tier": 1
+      },
+      {
+        "symbol": "000938",
+        "name": "紫光股份",
+        "tier": 2
+      },
+      {
+        "symbol": "688008",
+        "name": "澜起科技",
+        "tier": 2
+      },
+      {
+        "symbol": "300474",
+        "name": "景嘉微",
+        "tier": 2
+      },
+      {
+        "symbol": "688047",
+        "name": "龙芯中科",
+        "tier": 2
+      },
+      {
+        "symbol": "000034",
+        "name": "神州数码",
+        "tier": 2
+      },
+      {
+        "symbol": "603296",
+        "name": "华勤技术",
+        "tier": 2
+      },
+      {
+        "symbol": "603893",
+        "name": "瑞芯微",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "光模块与高速通信",
+    "group": "自主可控与高端制造",
+    "min_market_cap_yi": 100.0,
+    "description": "AI 数据中心高速互联与光通信核心供应链龙头",
+    "leaders": [
+      {
+        "symbol": "300308",
+        "name": "中际旭创",
+        "tier": 1
+      },
+      {
+        "symbol": "300502",
+        "name": "新易盛",
+        "tier": 1
+      },
+      {
+        "symbol": "300394",
+        "name": "天孚通信",
+        "tier": 1
+      },
+      {
+        "symbol": "002281",
+        "name": "光迅科技",
+        "tier": 1
+      },
+      {
+        "symbol": "000988",
+        "name": "华工科技",
+        "tier": 1
+      },
+      {
+        "symbol": "300570",
+        "name": "太辰光",
+        "tier": 2
+      },
+      {
+        "symbol": "603083",
+        "name": "剑桥科技",
+        "tier": 2
+      },
+      {
+        "symbol": "000063",
+        "name": "中兴通讯",
+        "tier": 2
+      },
+      {
+        "symbol": "600487",
+        "name": "亨通光电",
+        "tier": 2
+      },
+      {
+        "symbol": "600522",
+        "name": "中天科技",
+        "tier": 2
+      },
+      {
+        "symbol": "688498",
+        "name": "源杰科技",
+        "tier": 2
+      },
+      {
+        "symbol": "601869",
+        "name": "长飞光纤",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "工业母机与自动化",
+    "group": "自主可控与高端制造",
+    "min_market_cap_yi": 50.0,
+    "description": "制造业产业升级与国产高端数控设备龙头",
+    "leaders": [
+      {
+        "symbol": "300124",
+        "name": "汇川技术",
+        "tier": 1
+      },
+      {
+        "symbol": "688697",
+        "name": "纽威数控",
+        "tier": 1
+      },
+      {
+        "symbol": "601882",
+        "name": "海天精工",
+        "tier": 1
+      },
+      {
+        "symbol": "688305",
+        "name": "科德数控",
+        "tier": 1
+      },
+      {
+        "symbol": "300083",
+        "name": "创世纪",
+        "tier": 1
+      },
+      {
+        "symbol": "300161",
+        "name": "华中数控",
+        "tier": 2
+      },
+      {
+        "symbol": "000837",
+        "name": "秦川机床",
+        "tier": 2
+      },
+      {
+        "symbol": "688017",
+        "name": "绿的谐波",
+        "tier": 2
+      },
+      {
+        "symbol": "002747",
+        "name": "埃斯顿",
+        "tier": 2
+      },
+      {
+        "symbol": "688188",
+        "name": "柏楚电子",
+        "tier": 2
+      },
+      {
+        "symbol": "301029",
+        "name": "怡合达",
+        "tier": 2
+      },
+      {
+        "symbol": "300353",
+        "name": "东土科技",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "船舶制造与海工",
+    "group": "自主可控与高端制造",
+    "min_market_cap_yi": 100.0,
+    "description": "全球船队更新长周期与海工装备核心龙头",
+    "leaders": [
+      {
+        "symbol": "600150",
+        "name": "中国船舶",
+        "tier": 1
+      },
+      {
+        "symbol": "600685",
+        "name": "中船防务",
+        "tier": 1
+      },
+      {
+        "symbol": "600482",
+        "name": "中国动力",
+        "tier": 1
+      },
+      {
+        "symbol": "600764",
+        "name": "中国海防",
+        "tier": 1
+      },
+      {
+        "symbol": "000039",
+        "name": "中集集团",
+        "tier": 1
+      },
+      {
+        "symbol": "601890",
+        "name": "亚星锚链",
+        "tier": 2
+      },
+      {
+        "symbol": "600320",
+        "name": "振华重工",
+        "tier": 2
+      },
+      {
+        "symbol": "002483",
+        "name": "润邦股份",
+        "tier": 2
+      },
+      {
+        "symbol": "300065",
+        "name": "海兰信",
+        "tier": 2
+      },
+      {
+        "symbol": "300008",
+        "name": "天海防务",
+        "tier": 2
+      },
+      {
+        "symbol": "002204",
+        "name": "大连重工",
+        "tier": 2
+      },
+      {
+        "symbol": "600031",
+        "name": "三一重工",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "电力与公用事业",
+    "group": "电力能源与新基建",
+    "min_market_cap_yi": 100.0,
+    "description": "AI 算力耗电增长与稳定现金流防御型公用事业龙头",
+    "leaders": [
+      {
+        "symbol": "600900",
+        "name": "长江电力",
+        "tier": 1
+      },
+      {
+        "symbol": "601985",
+        "name": "中国核电",
+        "tier": 1
+      },
+      {
+        "symbol": "600886",
+        "name": "国投电力",
+        "tier": 1
+      },
+      {
+        "symbol": "600674",
+        "name": "川投能源",
+        "tier": 1
+      },
+      {
+        "symbol": "600011",
+        "name": "华能国际",
+        "tier": 1
+      },
+      {
+        "symbol": "600795",
+        "name": "国电电力",
+        "tier": 2
+      },
+      {
+        "symbol": "600027",
+        "name": "华电国际",
+        "tier": 2
+      },
+      {
+        "symbol": "601991",
+        "name": "大唐发电",
+        "tier": 2
+      },
+      {
+        "symbol": "600023",
+        "name": "浙能电力",
+        "tier": 2
+      },
+      {
+        "symbol": "600642",
+        "name": "申能股份",
+        "tier": 2
+      },
+      {
+        "symbol": "600236",
+        "name": "桂冠电力",
+        "tier": 2
+      },
+      {
+        "symbol": "600025",
+        "name": "华能水电",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "电网设备与特高压",
+    "group": "电力能源与新基建",
+    "min_market_cap_yi": 100.0,
+    "description": "国内外电网升级、特高压建设与电力出海龙头",
+    "leaders": [
+      {
+        "symbol": "600406",
+        "name": "国电南瑞",
+        "tier": 1
+      },
+      {
+        "symbol": "002028",
+        "name": "思源电气",
+        "tier": 1
+      },
+      {
+        "symbol": "600089",
+        "name": "特变电工",
+        "tier": 1
+      },
+      {
+        "symbol": "600312",
+        "name": "平高电气",
+        "tier": 1
+      },
+      {
+        "symbol": "000400",
+        "name": "许继电气",
+        "tier": 1
+      },
+      {
+        "symbol": "601179",
+        "name": "中国西电",
+        "tier": 2
+      },
+      {
+        "symbol": "601877",
+        "name": "正泰电器",
+        "tier": 2
+      },
+      {
+        "symbol": "688676",
+        "name": "金盘科技",
+        "tier": 2
+      },
+      {
+        "symbol": "603556",
+        "name": "海兴电力",
+        "tier": 2
+      },
+      {
+        "symbol": "000682",
+        "name": "东方电子",
+        "tier": 2
+      },
+      {
+        "symbol": "601126",
+        "name": "四方股份",
+        "tier": 2
+      },
+      {
+        "symbol": "002270",
+        "name": "华明装备",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "储能与锂电龙头",
+    "group": "电力能源与新基建",
+    "min_market_cap_yi": 100.0,
+    "description": "全球能源转型、大型储能与动力电池核心龙头",
+    "leaders": [
+      {
+        "symbol": "300750",
+        "name": "宁德时代",
+        "tier": 1
+      },
+      {
+        "symbol": "300014",
+        "name": "亿纬锂能",
+        "tier": 1
+      },
+      {
+        "symbol": "300274",
+        "name": "阳光电源",
+        "tier": 1
+      },
+      {
+        "symbol": "605117",
+        "name": "德业股份",
+        "tier": 1
+      },
+      {
+        "symbol": "300763",
+        "name": "锦浪科技",
+        "tier": 1
+      },
+      {
+        "symbol": "688390",
+        "name": "固德威",
+        "tier": 2
+      },
+      {
+        "symbol": "688063",
+        "name": "派能科技",
+        "tier": 2
+      },
+      {
+        "symbol": "300827",
+        "name": "上能电气",
+        "tier": 2
+      },
+      {
+        "symbol": "002074",
+        "name": "国轩高科",
+        "tier": 2
+      },
+      {
+        "symbol": "300207",
+        "name": "欣旺达",
+        "tier": 2
+      },
+      {
+        "symbol": "002709",
+        "name": "天赐材料",
+        "tier": 2
+      },
+      {
+        "symbol": "002812",
+        "name": "恩捷股份",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "风电与核电",
+    "group": "电力能源与新基建",
+    "min_market_cap_yi": 100.0,
+    "description": "清洁能源基荷核电与海风装机景气周期龙头",
+    "leaders": [
+      {
+        "symbol": "003816",
+        "name": "中国广核",
+        "tier": 1
+      },
+      {
+        "symbol": "601985",
+        "name": "中国核电",
+        "tier": 1
+      },
+      {
+        "symbol": "002202",
+        "name": "金风科技",
+        "tier": 1
+      },
+      {
+        "symbol": "601615",
+        "name": "明阳智能",
+        "tier": 1
+      },
+      {
+        "symbol": "603606",
+        "name": "东方电缆",
+        "tier": 1
+      },
+      {
+        "symbol": "002487",
+        "name": "大金重工",
+        "tier": 2
+      },
+      {
+        "symbol": "002531",
+        "name": "天顺风能",
+        "tier": 2
+      },
+      {
+        "symbol": "300129",
+        "name": "泰胜风能",
+        "tier": 2
+      },
+      {
+        "symbol": "002080",
+        "name": "中材科技",
+        "tier": 2
+      },
+      {
+        "symbol": "603218",
+        "name": "日月股份",
+        "tier": 2
+      },
+      {
+        "symbol": "601611",
+        "name": "中国核建",
+        "tier": 2
+      },
+      {
+        "symbol": "002438",
+        "name": "江苏神通",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "人工智能应用与软件",
+    "group": "科技与新兴产业",
+    "min_market_cap_yi": 100.0,
+    "description": "大模型商业化落地、企业软件国产化与生产力重塑龙头",
+    "leaders": [
+      {
+        "symbol": "002230",
+        "name": "科大讯飞",
+        "tier": 1
+      },
+      {
+        "symbol": "688111",
+        "name": "金山办公",
+        "tier": 1
+      },
+      {
+        "symbol": "600588",
+        "name": "用友网络",
+        "tier": 1
+      },
+      {
+        "symbol": "600570",
+        "name": "恒生电子",
+        "tier": 1
+      },
+      {
+        "symbol": "300033",
+        "name": "同花顺",
+        "tier": 1
+      },
+      {
+        "symbol": "601360",
+        "name": "三六零",
+        "tier": 2
+      },
+      {
+        "symbol": "300418",
+        "name": "昆仑万维",
+        "tier": 2
+      },
+      {
+        "symbol": "688088",
+        "name": "虹软科技",
+        "tier": 2
+      },
+      {
+        "symbol": "300496",
+        "name": "中科创达",
+        "tier": 2
+      },
+      {
+        "symbol": "301236",
+        "name": "软通动力",
+        "tier": 2
+      },
+      {
+        "symbol": "300339",
+        "name": "润和软件",
+        "tier": 2
+      },
+      {
+        "symbol": "300229",
+        "name": "拓尔思",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "机器人与具身智能",
+    "group": "科技与新兴产业",
+    "min_market_cap_yi": 100.0,
+    "description": "人形机器人与智能执行器产业化核心供应链龙头",
+    "leaders": [
+      {
+        "symbol": "002050",
+        "name": "三花智控",
+        "tier": 1
+      },
+      {
+        "symbol": "601689",
+        "name": "拓普集团",
+        "tier": 1
+      },
+      {
+        "symbol": "603728",
+        "name": "鸣志电器",
+        "tier": 1
+      },
+      {
+        "symbol": "002472",
+        "name": "双环传动",
+        "tier": 1
+      },
+      {
+        "symbol": "002896",
+        "name": "中大力德",
+        "tier": 1
+      },
+      {
+        "symbol": "002747",
+        "name": "埃斯顿",
+        "tier": 2
+      },
+      {
+        "symbol": "688322",
+        "name": "奥比中光",
+        "tier": 2
+      },
+      {
+        "symbol": "603662",
+        "name": "柯力传感",
+        "tier": 2
+      },
+      {
+        "symbol": "688160",
+        "name": "步科股份",
+        "tier": 2
+      },
+      {
+        "symbol": "688320",
+        "name": "禾川科技",
+        "tier": 2
+      },
+      {
+        "symbol": "688698",
+        "name": "伟创电气",
+        "tier": 2
+      },
+      {
+        "symbol": "300660",
+        "name": "江苏雷利",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "智能汽车与智驾",
+    "group": "科技与新兴产业",
+    "min_market_cap_yi": 100.0,
+    "description": "新能源整车出海与高阶智能驾驶渗透率提升龙头",
+    "leaders": [
+      {
+        "symbol": "002594",
+        "name": "比亚迪",
+        "tier": 1
+      },
+      {
+        "symbol": "601127",
+        "name": "赛力斯",
+        "tier": 1
+      },
+      {
+        "symbol": "000625",
+        "name": "长安汽车",
+        "tier": 1
+      },
+      {
+        "symbol": "601633",
+        "name": "长城汽车",
+        "tier": 1
+      },
+      {
+        "symbol": "600104",
+        "name": "上汽集团",
+        "tier": 1
+      },
+      {
+        "symbol": "601238",
+        "name": "广汽集团",
+        "tier": 2
+      },
+      {
+        "symbol": "600066",
+        "name": "宇通客车",
+        "tier": 2
+      },
+      {
+        "symbol": "600660",
+        "name": "福耀玻璃",
+        "tier": 2
+      },
+      {
+        "symbol": "002920",
+        "name": "德赛西威",
+        "tier": 2
+      },
+      {
+        "symbol": "603596",
+        "name": "伯特利",
+        "tier": 2
+      },
+      {
+        "symbol": "688326",
+        "name": "经纬恒润",
+        "tier": 2
+      },
+      {
+        "symbol": "600699",
+        "name": "均胜电子",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "消费电子龙头",
+    "group": "科技与新兴产业",
+    "min_market_cap_yi": 100.0,
+    "description": "AI 端侧换机周期与全球消费电子精密制造龙头",
+    "leaders": [
+      {
+        "symbol": "002475",
+        "name": "立讯精密",
+        "tier": 1
+      },
+      {
+        "symbol": "002241",
+        "name": "歌尔股份",
+        "tier": 1
+      },
+      {
+        "symbol": "300433",
+        "name": "蓝思科技",
+        "tier": 1
+      },
+      {
+        "symbol": "002600",
+        "name": "领益智造",
+        "tier": 1
+      },
+      {
+        "symbol": "002938",
+        "name": "鹏鼎控股",
+        "tier": 1
+      },
+      {
+        "symbol": "002384",
+        "name": "东山精密",
+        "tier": 2
+      },
+      {
+        "symbol": "688036",
+        "name": "传音控股",
+        "tier": 2
+      },
+      {
+        "symbol": "002273",
+        "name": "水晶光电",
+        "tier": 2
+      },
+      {
+        "symbol": "601231",
+        "name": "环旭电子",
+        "tier": 2
+      },
+      {
+        "symbol": "300207",
+        "name": "欣旺达",
+        "tier": 2
+      },
+      {
+        "symbol": "300115",
+        "name": "长盈精密",
+        "tier": 2
+      },
+      {
+        "symbol": "002463",
+        "name": "沪电股份",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "低空经济与商业航天",
+    "group": "科技与新兴产业",
+    "min_market_cap_yi": 50.0,
+    "description": "低空基础设施与卫星互联网商业化新兴赛道龙头",
+    "leaders": [
+      {
+        "symbol": "002085",
+        "name": "万丰奥威",
+        "tier": 1
+      },
+      {
+        "symbol": "000099",
+        "name": "中信海直",
+        "tier": 1
+      },
+      {
+        "symbol": "001696",
+        "name": "宗申动力",
+        "tier": 1
+      },
+      {
+        "symbol": "688631",
+        "name": "莱斯信息",
+        "tier": 1
+      },
+      {
+        "symbol": "600038",
+        "name": "中直股份",
+        "tier": 1
+      },
+      {
+        "symbol": "000801",
+        "name": "四川九洲",
+        "tier": 2
+      },
+      {
+        "symbol": "600879",
+        "name": "航天电子",
+        "tier": 2
+      },
+      {
+        "symbol": "601698",
+        "name": "中国卫通",
+        "tier": 2
+      },
+      {
+        "symbol": "002389",
+        "name": "航天彩虹",
+        "tier": 2
+      },
+      {
+        "symbol": "688522",
+        "name": "纳睿雷达",
+        "tier": 2
+      },
+      {
+        "symbol": "688070",
+        "name": "纵横股份",
+        "tier": 2
+      },
+      {
+        "symbol": "300542",
+        "name": "新晨科技",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "创新药与CXO",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "老龄化长周期需求、创新出海与研发外包龙头",
+    "leaders": [
+      {
+        "symbol": "600276",
+        "name": "恒瑞医药",
+        "tier": 1
+      },
+      {
+        "symbol": "603259",
+        "name": "药明康德",
+        "tier": 1
+      },
+      {
+        "symbol": "688235",
+        "name": "百济神州",
+        "tier": 1
+      },
+      {
+        "symbol": "002294",
+        "name": "信立泰",
+        "tier": 1
+      },
+      {
+        "symbol": "688331",
+        "name": "荣昌生物",
+        "tier": 1
+      },
+      {
+        "symbol": "688506",
+        "name": "百利天恒",
+        "tier": 2
+      },
+      {
+        "symbol": "688180",
+        "name": "君实生物",
+        "tier": 2
+      },
+      {
+        "symbol": "300759",
+        "name": "康龙化成",
+        "tier": 2
+      },
+      {
+        "symbol": "002821",
+        "name": "凯莱英",
+        "tier": 2
+      },
+      {
+        "symbol": "300347",
+        "name": "泰格医药",
+        "tier": 2
+      },
+      {
+        "symbol": "688578",
+        "name": "艾力斯",
+        "tier": 2
+      },
+      {
+        "symbol": "002422",
+        "name": "科伦药业",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "医疗器械龙头",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "高端医疗设备国产替代与海外市场拓展龙头",
+    "leaders": [
+      {
+        "symbol": "300760",
+        "name": "迈瑞医疗",
+        "tier": 1
+      },
+      {
+        "symbol": "688271",
+        "name": "联影医疗",
+        "tier": 1
+      },
+      {
+        "symbol": "300832",
+        "name": "新产业",
+        "tier": 1
+      },
+      {
+        "symbol": "300896",
+        "name": "爱美客",
+        "tier": 1
+      },
+      {
+        "symbol": "688617",
+        "name": "惠泰医疗",
+        "tier": 1
+      },
+      {
+        "symbol": "300633",
+        "name": "开立医疗",
+        "tier": 2
+      },
+      {
+        "symbol": "002223",
+        "name": "鱼跃医疗",
+        "tier": 2
+      },
+      {
+        "symbol": "300003",
+        "name": "乐普医疗",
+        "tier": 2
+      },
+      {
+        "symbol": "603658",
+        "name": "安图生物",
+        "tier": 2
+      },
+      {
+        "symbol": "300482",
+        "name": "万孚生物",
+        "tier": 2
+      },
+      {
+        "symbol": "300529",
+        "name": "健帆生物",
+        "tier": 2
+      },
+      {
+        "symbol": "002432",
+        "name": "九安医疗",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "食品饮料龙头",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "内需消费复苏与现金流稳健的品牌消费龙头",
+    "leaders": [
+      {
+        "symbol": "600519",
+        "name": "贵州茅台",
+        "tier": 1
+      },
+      {
+        "symbol": "000858",
+        "name": "五粮液",
+        "tier": 1
+      },
+      {
+        "symbol": "000568",
+        "name": "泸州老窖",
+        "tier": 1
+      },
+      {
+        "symbol": "600809",
+        "name": "山西汾酒",
+        "tier": 1
+      },
+      {
+        "symbol": "002304",
+        "name": "洋河股份",
+        "tier": 1
+      },
+      {
+        "symbol": "000596",
+        "name": "古井贡酒",
+        "tier": 2
+      },
+      {
+        "symbol": "600887",
+        "name": "伊利股份",
+        "tier": 2
+      },
+      {
+        "symbol": "603288",
+        "name": "海天味业",
+        "tier": 2
+      },
+      {
+        "symbol": "605499",
+        "name": "东鹏饮料",
+        "tier": 2
+      },
+      {
+        "symbol": "600600",
+        "name": "青岛啤酒",
+        "tier": 2
+      },
+      {
+        "symbol": "603345",
+        "name": "安井食品",
+        "tier": 2
+      },
+      {
+        "symbol": "002847",
+        "name": "盐津铺子",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "家电出海龙头",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "全球品牌出海、以旧换新政策与高分红家电龙头",
+    "leaders": [
+      {
+        "symbol": "000333",
+        "name": "美的集团",
+        "tier": 1
+      },
+      {
+        "symbol": "600690",
+        "name": "海尔智家",
+        "tier": 1
+      },
+      {
+        "symbol": "000651",
+        "name": "格力电器",
+        "tier": 1
+      },
+      {
+        "symbol": "600060",
+        "name": "海信视像",
+        "tier": 1
+      },
+      {
+        "symbol": "000921",
+        "name": "海信家电",
+        "tier": 1
+      },
+      {
+        "symbol": "688169",
+        "name": "石头科技",
+        "tier": 2
+      },
+      {
+        "symbol": "603486",
+        "name": "科沃斯",
+        "tier": 2
+      },
+      {
+        "symbol": "688696",
+        "name": "极米科技",
+        "tier": 2
+      },
+      {
+        "symbol": "689009",
+        "name": "九号公司",
+        "tier": 2
+      },
+      {
+        "symbol": "002705",
+        "name": "新宝股份",
+        "tier": 2
+      },
+      {
+        "symbol": "002032",
+        "name": "苏泊尔",
+        "tier": 2
+      },
+      {
+        "symbol": "002508",
+        "name": "老板电器",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "银行与高股息红利",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "低利率环境下兼具估值修复与高股息防御的银行龙头",
+    "leaders": [
+      {
+        "symbol": "600036",
+        "name": "招商银行",
+        "tier": 1
+      },
+      {
+        "symbol": "601398",
+        "name": "工商银行",
+        "tier": 1
+      },
+      {
+        "symbol": "601939",
+        "name": "建设银行",
+        "tier": 1
+      },
+      {
+        "symbol": "601288",
+        "name": "农业银行",
+        "tier": 1
+      },
+      {
+        "symbol": "601988",
+        "name": "中国银行",
+        "tier": 1
+      },
+      {
+        "symbol": "601658",
+        "name": "邮储银行",
+        "tier": 2
+      },
+      {
+        "symbol": "601328",
+        "name": "交通银行",
+        "tier": 2
+      },
+      {
+        "symbol": "601166",
+        "name": "兴业银行",
+        "tier": 2
+      },
+      {
+        "symbol": "002142",
+        "name": "宁波银行",
+        "tier": 2
+      },
+      {
+        "symbol": "600919",
+        "name": "江苏银行",
+        "tier": 2
+      },
+      {
+        "symbol": "601998",
+        "name": "中信银行",
+        "tier": 2
+      },
+      {
+        "symbol": "601009",
+        "name": "南京银行",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "非银金融（券商保险）",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "资本市场改革、并购重组与长端利率企稳受益龙头",
+    "leaders": [
+      {
+        "symbol": "600030",
+        "name": "中信证券",
+        "tier": 1
+      },
+      {
+        "symbol": "601688",
+        "name": "华泰证券",
+        "tier": 1
+      },
+      {
+        "symbol": "601211",
+        "name": "国泰海通",
+        "tier": 1
+      },
+      {
+        "symbol": "601881",
+        "name": "中国银河",
+        "tier": 1
+      },
+      {
+        "symbol": "600999",
+        "name": "招商证券",
+        "tier": 1
+      },
+      {
+        "symbol": "300059",
+        "name": "东方财富",
+        "tier": 2
+      },
+      {
+        "symbol": "000776",
+        "name": "广发证券",
+        "tier": 2
+      },
+      {
+        "symbol": "601318",
+        "name": "中国平安",
+        "tier": 2
+      },
+      {
+        "symbol": "601628",
+        "name": "中国人寿",
+        "tier": 2
+      },
+      {
+        "symbol": "601601",
+        "name": "中国太保",
+        "tier": 2
+      },
+      {
+        "symbol": "601336",
+        "name": "新华保险",
+        "tier": 2
+      },
+      {
+        "symbol": "601319",
+        "name": "中国人保",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "远洋航运与港口",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "地缘航线绕行运价波动与全球贸易枢纽港口龙头",
+    "leaders": [
+      {
+        "symbol": "601919",
+        "name": "中远海控",
+        "tier": 1
+      },
+      {
+        "symbol": "601872",
+        "name": "招商轮船",
+        "tier": 1
+      },
+      {
+        "symbol": "600026",
+        "name": "中远海能",
+        "tier": 1
+      },
+      {
+        "symbol": "601975",
+        "name": "招商南油",
+        "tier": 1
+      },
+      {
+        "symbol": "600428",
+        "name": "中远海特",
+        "tier": 1
+      },
+      {
+        "symbol": "600018",
+        "name": "上港集团",
+        "tier": 2
+      },
+      {
+        "symbol": "601018",
+        "name": "宁波港",
+        "tier": 2
+      },
+      {
+        "symbol": "601298",
+        "name": "青岛港",
+        "tier": 2
+      },
+      {
+        "symbol": "601000",
+        "name": "唐山港",
+        "tier": 2
+      },
+      {
+        "symbol": "601326",
+        "name": "秦港股份",
+        "tier": 2
+      },
+      {
+        "symbol": "001872",
+        "name": "招商港口",
+        "tier": 2
+      },
+      {
+        "symbol": "601083",
+        "name": "锦江航运",
+        "tier": 2
+      }
+    ]
+  },
+  {
+    "sector_name": "化工与新材料龙头",
+    "group": "医药消费与高股息",
+    "min_market_cap_yi": 100.0,
+    "description": "顺周期补库与高端化工新材料国产替代龙头",
+    "leaders": [
+      {
+        "symbol": "600309",
+        "name": "万华化学",
+        "tier": 1
+      },
+      {
+        "symbol": "002493",
+        "name": "荣盛石化",
+        "tier": 1
+      },
+      {
+        "symbol": "600346",
+        "name": "恒力石化",
+        "tier": 1
+      },
+      {
+        "symbol": "600989",
+        "name": "宝丰能源",
+        "tier": 1
+      },
+      {
+        "symbol": "002648",
+        "name": "卫星化学",
+        "tier": 1
+      },
+      {
+        "symbol": "600426",
+        "name": "华鲁恒升",
+        "tier": 2
+      },
+      {
+        "symbol": "600486",
+        "name": "扬农化工",
+        "tier": 2
+      },
+      {
+        "symbol": "002601",
+        "name": "龙佰集团",
+        "tier": 2
+      },
+      {
+        "symbol": "603260",
+        "name": "合盛硅业",
+        "tier": 2
+      },
+      {
+        "symbol": "600160",
+        "name": "巨化股份",
+        "tier": 2
+      },
+      {
+        "symbol": "600143",
+        "name": "金发科技",
+        "tier": 2
+      },
+      {
+        "symbol": "300037",
+        "name": "新宙邦",
+        "tier": 2
+      }
+    ]
+  }
+]

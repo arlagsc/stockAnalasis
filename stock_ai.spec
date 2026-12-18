@@ -27,6 +27,10 @@ universe_file = os.path.join('app', 'data', 'stocks_universe.json')
 if os.path.exists(universe_file):
     datas.append((universe_file, os.path.join('app', 'data')))
 
+sector_catalog_file = os.path.join('app', 'data', 'sector_catalog.json')
+if os.path.exists(sector_catalog_file):
+    datas.append((sector_catalog_file, os.path.join('app', 'data')))
+
 db_file = 'stock_ai.db'
 if os.path.exists(db_file):
     datas.append((db_file, '.'))

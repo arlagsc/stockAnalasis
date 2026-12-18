@@ -8,7 +8,10 @@
 
 import time
 from typing import Generator, Dict, Any, Optional, List
-from openai import OpenAI
+try:
+    from openai import OpenAI
+except ImportError:
+    OpenAI = None  # 运行环境缺少 openai 包时做优雅降级兼容
 
 from app.core.config import config, logger
 from app.core.security import security_manager
@@ -38,6 +41,10 @@ class LLMClient:
 
         if not api_key:
             logger.info("当前服务商 [%s] 尚未配置 API Key，调用时将启用高质量拟真研报引擎。", provider_name)
+            return None
+
+        if OpenAI is None:
+            logger.warning("当前环境未安装 openai SDK，无法建立大模型连接。")
             return None
 
         try:

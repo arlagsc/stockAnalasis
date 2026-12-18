@@ -216,19 +216,22 @@
 
       <div style="display: flex; gap: 8px;">
         <button class="btn-ai-autotrade" style="flex: 1;" onclick="triggerAutoTrade()">
-          <span>🤖 AI 一键建仓</span>
+          <span>🤖 长线龙头建仓</span>
         </button>
         <button class="btn-ai-autosell" style="flex: 1;" onclick="triggerAutoSell()">
-          <span>🛡️ AI 巡检平仓</span>
+          <span>🛡️ 逻辑巡检审计</span>
         </button>
       </div>
-      <div class="ai-action-subtip">节律: 09:35进攻 ｜ 15分钟巡检 ｜ 14:45定型 ｜ 15:30收盘复盘</div>
+      <div class="ai-action-subtip">长线节律: 08:30/18:00情报 ｜ 15:15轻量风控 ｜ 周日20:00宏观研判 ｜ 逻辑证伪退出</div>
     </div>
 
-    <!-- 操盘工作台 4 大核心二级选项卡切换 -->
+    <!-- 操盘工作台 5 大核心二级选项卡切换 -->
     <div class="trade-subtabs-nav">
       <button id="subtab-btn-positions" class="trade-subtab-btn active" onclick="switchTradeSubTab('positions')">
         💼 当前持仓
+      </button>
+      <button id="subtab-btn-macro" class="trade-subtab-btn" onclick="switchTradeSubTab('macro')">
+        🌍 宏观主线
       </button>
       <button id="subtab-btn-trades" class="trade-subtab-btn" onclick="switchTradeSubTab('trades')">
         📜 成交流水
@@ -249,6 +252,57 @@
       </div>
       <div id="positions-container">
         <!-- 动态持仓卡片 -->
+      </div>
+    </div>
+
+    <!-- 子面板 1.5: 世界局势与板块主线 (长线核心看板) -->
+    <div id="panel-trade-macro" class="trade-subpanel" style="display: none;">
+      <div class="section-header" style="margin-top: 10px;">
+        <div class="section-title">🌍 世界局势与长线板块主线</div>
+        <button id="btn-refresh-macro" class="btn-icon" onclick="refreshMacroAndSectors()">刷新局势与板块</button>
+      </div>
+
+      <!-- 世界局势总判卡片 -->
+      <div id="macro-report-card" class="macro-report-card">
+        <div style="color: var(--text-muted); font-size: 12px;">正在加载世界局势大趋势简报...</div>
+      </div>
+
+      <!-- 人工录入重大局势事件表单 -->
+      <div class="macro-manual-card">
+        <div class="macro-card-subtitle">✍️ 人工录入重大世界局势事件 (最高权重)</div>
+        <div class="macro-form-grid">
+          <input id="macro-manual-title" class="form-input" placeholder="输入重大事件标题（如：美联储宣布开启降息周期 / 中东航道冲突升级）">
+          <textarea id="macro-manual-summary" class="form-input macro-textarea" rows="2" placeholder="事件背景与对产业供需的影响研判..."></textarea>
+          <div class="macro-form-row">
+            <select id="macro-manual-category" class="form-select" style="flex: 1;">
+              <option value="地缘政治">地缘政治</option>
+              <option value="全球货币与利率">全球货币与利率</option>
+              <option value="科技与产业周期">科技与产业周期</option>
+              <option value="能源与大宗商品">能源与大宗商品</option>
+              <option value="国内宏观与政策">国内宏观与政策</option>
+            </select>
+            <label class="macro-check-label">
+              <input id="macro-manual-trigger" type="checkbox" checked> 立即复核持仓逻辑
+            </label>
+            <button class="btn-cyan-sm" onclick="submitManualMacroEvent()">提交事件</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 板块主线矩阵 -->
+      <div class="section-header" style="margin-top: 12px;">
+        <div class="section-title">🎯 长期看多主线与规避板块</div>
+      </div>
+      <div id="macro-sectors-container" class="macro-sectors-container">
+        <div class="empty-state">尚无板块推演记录，点击上方「刷新局势与板块」生成</div>
+      </div>
+
+      <!-- 近 14 天世界局势快讯时间轴 -->
+      <div class="section-header" style="margin-top: 12px;">
+        <div class="section-title">📰 近 14 天全球局势高权重事件流</div>
+      </div>
+      <div id="macro-events-container" class="macro-events-container">
+        <div class="empty-state">暂无入库世界局势快讯</div>
       </div>
     </div>
 
